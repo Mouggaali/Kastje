@@ -1,6 +1,8 @@
 import { outfitItems, type Outfit } from '../outfit/outfitLogic';
 import type { ClothingItem } from '../types';
 import { HarmonyBadge } from './HarmonyBadge';
+import { LaundryNote } from './LaundryNote';
+import { LaundryPicker } from './LaundryPicker';
 import { OutfitCollage } from './OutfitCollage';
 
 interface Props {
@@ -27,12 +29,17 @@ interface Props {
   /** Tips op basis van het weer per uur */
   tips: string[];
   onOpenWardrobe: () => void;
+  /** Hoeveel stukken er in de was zitten */
+  laundryCount: number;
+  /** Alleen als deze outfit vandaag gelogd is: kiezen wat er in de was gaat */
+  onLaundryChange?: (item: ClothingItem, inLaundry: boolean) => void;
 }
 
 export function OutfitCard(props: Props) {
   const { title, outfit, planned, onAnother, onWear, worn, noAlternative, onKeep, saved } = props;
-  const { onVote, voted, onPin, pinnedId, tips, onOpenWardrobe } = props;
-  const hasPieces = outfitItems(outfit).length > 0;
+  const { onVote, voted, onPin, pinnedId, tips, onOpenWardrobe, laundryCount, onLaundryChange } = props;
+  const pieces = outfitItems(outfit);
+  const hasPieces = pieces.length > 0;
 
   return (
     <article className="card outfit-card">
@@ -59,6 +66,8 @@ export function OutfitCard(props: Props) {
       <OutfitCollage pieces={outfit} onTileClick={onPin} pinnedId={pinnedId} />
       {hasPieces && !pinnedId && <p className="hint">Tip: tik op een foto om dat stuk vast te zetten.</p>}
 
+      {!onLaundryChange && <LaundryNote items={pieces} />}
+
       {noAlternative && (
         <p className="notice">Dit is de enige combinatie die nu goed past. Voeg meer kleding toe voor meer variatie.</p>
       )}
@@ -69,6 +78,7 @@ export function OutfitCard(props: Props) {
           <button className="link-button" onClick={onOpenWardrobe}>
             Voeg toe in je kast
           </button>
+          {laundryCount > 0 && `. Of doe een wasje: er ${laundryCount === 1 ? 'zit 1 stuk' : `zitten ${laundryCount} stukken`} in de wasmand.`}
         </p>
       )}
 
@@ -101,6 +111,7 @@ export function OutfitCard(props: Props) {
               </button>
             )}
           </div>
+          {onLaundryChange && <LaundryPicker items={pieces} onChange={onLaundryChange} />}
         </>
       )}
     </article>

@@ -182,6 +182,42 @@ describe('Vandaag', () => {
     expect(screen.getByRole('button', { name: 'Dit draag ik vandaag' })).toBeTruthy();
   });
 
+  it('wasmand: aantikken na het loggen, niet meer voorstellen, en weer schoon melden', async () => {
+    render(<App />);
+    await screen.findByText('Outfit voor vandaag');
+    expect(screen.queryByRole('group', { name: 'Wat gaat er in de was?' })).toBeNull();
+    const outfit = cardNames();
+    const sweater = outfit.find((n) => n?.includes('trui'))!;
+    const other = sweater === 'Navy trui' ? 'Grijze trui' : 'Navy trui';
+    // Ook een vastgezet stuk mag de gelogde outfit niet laten verspringen als het in de was gaat.
+    fireEvent.click(screen.getByText(sweater).closest('button')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Goede combinatie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dit draag ik vandaag' }));
+
+    const picker = screen.getByRole('group', { name: 'Wat gaat er in de was?' });
+    fireEvent.click(within(picker).getByRole('button', { name: sweater }));
+    expect(cardNames()).toEqual(outfit);
+    expect(screen.getByRole('button', { name: '✓ Gelogd voor vandaag' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Goede combinatie' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'losmaken' }));
+
+    // Vanaf nu alleen nog de andere trui
+    for (let i = 0; i < 3; i++) {
+      fireEvent.click(screen.getByRole('button', { name: /Andere suggestie/ }));
+      expect(cardNames()).toContain(other);
+    }
+
+    openTab('Kast');
+    fireEvent.click(screen.getByRole('button', { name: /In de was/ }));
+    expect(cardNames()).toEqual([sweater]);
+    fireEvent.click(screen.getByRole('button', { name: /Alles schoon/ }));
+    expect(screen.getByText(/De wasmand is leeg/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ongedaan maken' }));
+    expect(cardNames()).toEqual([sweater]);
+    fireEvent.click(screen.getByRole('button', { name: `${sweater} is schoon` }));
+    expect(localStorage.getItem('kastje.items')).not.toContain('inLaundry');
+  });
+
   it('meldt het als opslaan mislukt, en de melding verdwijnt als het weer lukt', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     render(<App />);

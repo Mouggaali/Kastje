@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cleanItems } from '../outfit/laundry';
 import { outfitItems, piecesToIds, resolveSavedOutfit, suggestOutfit } from '../outfit/outfitLogic';
 import type {
   ClothingItem,
@@ -13,6 +14,7 @@ import type {
 import { describeWeather } from '../weather/openMeteo';
 import { weatherTips } from '../weather/tips';
 import type { WeatherState } from '../weather/useWeather';
+import { LaundryNote } from './LaundryNote';
 import { OutfitBuilder } from './OutfitBuilder';
 import { OutfitCollage } from './OutfitCollage';
 import { TripSheet } from './TripSheet';
@@ -89,7 +91,7 @@ export function PlanView(props: Props) {
   function initialFor(day: DayWeather): Partial<SavedOutfit> {
     const planned = plan.find((p) => p.date === day.date);
     if (planned) return planned;
-    return piecesToIds(suggestOutfit({ items, weather: day, wearLog, date: day.date, occasion, votes }));
+    return piecesToIds(suggestOutfit({ items: cleanItems(items), weather: day, wearLog, date: day.date, occasion, votes }));
   }
 
   function savePlanned(date: string, outfit: SavedOutfit) {
@@ -128,6 +130,7 @@ export function PlanView(props: Props) {
                 </button>
               </div>
               {hasPieces ? <OutfitCollage pieces={pieces} compact /> : <p className="hint">Nog niets gepland.</p>}
+              <LaundryNote items={outfitItems(pieces)} />
             </li>
           );
         })}

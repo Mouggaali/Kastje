@@ -28,6 +28,7 @@ import {
   saveWearLog,
   subscribeSaveStatus,
 } from './data/storage';
+import { laundryItems, setInLaundry } from './outfit/laundry';
 import type { ClothingItem, Occasion, OutfitVote, PlannedDay, SavedOutfit, Trip, WearLogEntry } from './types';
 import { useWeather } from './weather/useWeather';
 
@@ -119,6 +120,20 @@ export default function App() {
     showUndo(`"${item.name}" ${archived ? 'gearchiveerd' : 'teruggezet'}`, () => update(!archived));
   }
 
+  /** In de wasmand doen of schoon melden. */
+  function setLaundry(item: ClothingItem, inLaundry: boolean) {
+    setItems((current) => setInLaundry(current, [item.id], inLaundry));
+  }
+
+  /** "Alles schoon": de hele wasmand in één keer leeg (met "Ongedaan maken"). */
+  function allClean() {
+    const ids = laundryItems(activeItems).map((i) => i.id);
+    setItems((current) => setInLaundry(current, ids, false));
+    showUndo(ids.length === 1 ? '1 stuk is weer schoon' : `${ids.length} stukken zijn weer schoon`, () =>
+      setItems((current) => setInLaundry(current, ids, true)),
+    );
+  }
+
   function deleteOutfit(outfit: SavedOutfit) {
     setSavedOutfits((current) => current.filter((o) => o.id !== outfit.id));
     showUndo(`Outfit "${outfit.name}" verwijderd`, () => setSavedOutfits((current) => [outfit, ...current]));
@@ -169,6 +184,7 @@ export default function App() {
             onSaveOutfit={(outfit) => setSavedOutfits((current) => [outfit, ...current])}
             onVote={(vote) => setVotes((current) => [...current, vote])}
             onOpenWardrobe={() => setTab('kast')}
+            onLaundryChange={setLaundry}
             backupDue={backupDue}
             onOpenInsights={() => setTab('inzicht')}
           />
@@ -203,6 +219,8 @@ export default function App() {
             onItemsChange={setItems}
             onDeleteItem={deleteItem}
             onArchiveItem={(item) => setArchived(item, true)}
+            onLaundryChange={setLaundry}
+            onAllClean={allClean}
             onBuildAround={buildAround}
           />
         )}

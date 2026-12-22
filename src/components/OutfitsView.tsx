@@ -3,6 +3,7 @@ import { missingFromSaved, outfitItems, resolveSavedOutfit, toDateString } from 
 import type { ClothingItem, SavedOutfit, WearLogEntry } from '../types';
 import { harmonyScore } from '../outfit/harmony';
 import { HarmonyBadge } from './HarmonyBadge';
+import { LaundryNote } from './LaundryNote';
 import { OutfitBuilder } from './OutfitBuilder';
 import { OutfitCollage } from './OutfitCollage';
 
@@ -57,6 +58,7 @@ export function OutfitsView({ items, outfits, wearLog, onOutfitsChange, onDelete
             </div>
             {ids.length > 0 && <HarmonyBadge harmony={harmonyScore(outfitItems(pieces))} />}
             <OutfitCollage pieces={pieces} />
+            <LaundryNote items={outfitItems(pieces)} />
             {missing > 0 && (
               <p className="notice">
                 {missing === 1 ? 'Eén stuk' : `${missing} stukken`} uit deze outfit zit niet meer in je kast.

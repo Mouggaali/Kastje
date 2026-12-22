@@ -72,6 +72,7 @@ export function ItemForm(props: Props) {
   const [secondSuggestion, setSecondSuggestion] = useState<string | null>(item?.color2 ? null : (initialSecondColor ?? null));
   const [warmth, setWarmth] = useState<Warmth>(item?.warmth ?? 3);
   const [waterproof, setWaterproof] = useState(item?.waterproof ?? false);
+  const [inLaundry, setInLaundry] = useState(item?.inLaundry ?? false);
   const [photo, setPhoto] = useState<PhotoChange>(initialPhoto ? { kind: 'new', blob: initialPhoto } : { kind: 'keep' });
   const preview = useObjectUrl(photo.kind === 'new' ? photo.blob : null);
   // Scherpere versie van een nieuwe foto, om uit bij te snijden.
@@ -169,6 +170,7 @@ export function ItemForm(props: Props) {
           color,
           warmth,
           waterproof,
+          inLaundry: inLaundry || undefined,
           hasPhoto,
           updatedAt: Date.now(),
         },
@@ -358,6 +360,13 @@ export function ItemForm(props: Props) {
           <input type="checkbox" checked={waterproof} onChange={(e) => setWaterproof(e.target.checked)} />
           <span>Waterdicht</span>
         </label>
+
+        {item && (
+          <label className="check">
+            <input type="checkbox" checked={inLaundry} onChange={(e) => setInLaundry(e.target.checked)} />
+            <span>🧺 In de was</span>
+          </label>
+        )}
 
         <fieldset className="field">
           <legend>Gelegenheid</legend>

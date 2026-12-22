@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { detectColors } from '../data/detectColor';
 import { deletePhoto, savePhoto } from '../data/photos';
 import { resizeImage } from '../data/resizeImage';
+import { laundryItems } from '../outfit/laundry';
 import { colorInfo, itemColors } from '../outfit/colors';
 import { CATEGORIES, categoryInfo, OCCASIONS, PATTERNS, type Category, type ClothingItem } from '../types';
 import { BuyCheckSheet } from './BuyCheckSheet';
@@ -16,6 +17,10 @@ interface Props {
   onDeleteItem: (item: ClothingItem) => void;
   /** Archiveren (met "Ongedaan maken") */
   onArchiveItem: (item: ClothingItem) => void;
+  /** In de wasmand doen of schoon melden */
+  onLaundryChange: (item: ClothingItem, inLaundry: boolean) => void;
+  /** De hele wasmand in één keer schoon (met "Ongedaan maken") */
+  onAllClean: () => void;
   /** Naar Vandaag met dit stuk vastgezet */
   onBuildAround: (item: ClothingItem) => void;
 }
@@ -53,8 +58,9 @@ async function preparePhoto(file: File): Promise<Editing> {
   return { photo, color: colors?.primary.id, color2: colors?.secondary?.id, source };
 }
 
-export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem, onBuildAround }: Props) {
-  const [filter, setFilter] = useState<Category | 'alle'>('alle');
+export function WardrobeView(props: Props) {
+  const { items, onItemsChange, onDeleteItem, onArchiveItem, onLaundryChange, onAllClean, onBuildAround } = props;
+  const [filter, setFilter] = useState<Category | 'alle' | 'was'>('alle');
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<Editing | null>(null);
   // Wachtrij bij "Meerdere foto's": de foto's worden één voor één ingevuld.
@@ -65,6 +71,7 @@ export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem
   const [buyCheckOpen, setBuyCheckOpen] = useState(false);
 
   const activeItems = items.filter((i) => !i.archived);
+  const laundry = laundryItems(activeItems);
 
   /** Eén foto gemaakt: verkleinen, kleur herkennen en het formulier openen. */
   async function handleCameraPhoto(event: ChangeEvent<HTMLInputElement>) {
@@ -110,7 +117,7 @@ export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem
   // Elk woord moet ergens voorkomen: "zwart werk" vindt zwarte werkkleding.
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const visible = activeItems
-    .filter((i) => filter === 'alle' || i.category === filter)
+    .filter((i) => filter === 'alle' || (filter === 'was' ? i.inLaundry : i.category === filter))
     .filter((i) => words.every((word) => searchText(i).includes(word)))
     .sort(
       (a, b) =>
@@ -184,10 +191,15 @@ export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem
         )}
       </div>
 
-      <div className="chips" role="group" aria-label="Filter op categorie">
+      <div className="chips" role="group" aria-label="Filter op categorie of wasmand">
         <button className={filter === 'alle' ? 'chip chip--active' : 'chip'} onClick={() => setFilter('alle')}>
           Alles <span className="chip-count">{activeItems.length}</span>
         </button>
+        {(laundry.length > 0 || filter === 'was') && (
+          <button className={filter === 'was' ? 'chip chip--active' : 'chip'} onClick={() => setFilter('was')}>
+            🧺 In de was <span className="chip-count">{laundry.length}</span>
+          </button>
+        )}
         {CATEGORIES.map((c) => (
           <button
             key={c.value}
@@ -199,19 +211,29 @@ export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem
         ))}
       </div>
 
+      {filter === 'was' && laundry.length > 0 && (
+        <div className="action-row laundry-actions">
+          <button className="button" onClick={onAllClean}>
+            ✨ Alles schoon
+          </button>
+        </div>
+      )}
+
       {visible.length === 0 ? (
         <p className="empty">
           {activeItems.length === 0
             ? 'Je kast is nog leeg. Maak een foto van je eerste kledingstuk!'
             : words.length > 0
               ? `Niets gevonden voor "${query.trim()}".`
-              : 'Niets in deze categorie.'}
+              : filter === 'was'
+                ? 'De wasmand is leeg. Alles is schoon!'
+                : 'Niets in deze categorie.'}
         </p>
       ) : (
         <ul className="item-grid">
           {visible.map((item) => {
             return (
-              <li key={item.id}>
+              <li key={item.id} className={filter === 'was' ? 'laundry-item' : undefined}>
                 <button className="item-card" onClick={() => setEditing({ item })}>
                   <ItemPhoto item={item} />
                   <span className="item-name">{item.name}</span>
@@ -222,8 +244,18 @@ export function WardrobeView({ items, onItemsChange, onDeleteItem, onArchiveItem
                       .join('/')}
                     {item.pattern && item.pattern !== 'effen' && `, ${item.pattern}`} · warmte {item.warmth}
                     {item.waterproof && ' · 💧'}
+                    {item.inLaundry && filter !== 'was' && ' · 🧺'}
                   </span>
                 </button>
+                {filter === 'was' && (
+                  <button
+                    className="button button--secondary button--small"
+                    onClick={() => onLaundryChange(item, false)}
+                    aria-label={`${item.name} is schoon`}
+                  >
+                    ✓ Schoon
+                  </button>
+                )}
               </li>
             );
           })}

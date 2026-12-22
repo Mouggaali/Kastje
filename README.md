@@ -78,6 +78,7 @@ Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht*
   - **👍 / 👎:** combinaties die je goedkeurt komen vaker terug, en afgekeurde minder. 👎 geeft meteen iets anders.
   - **Andere suggestie** geeft een nieuwe variant.
   - **Dit draag ik vandaag** onthoudt wat je aanhebt; ook na het sluiten van de app zie je die outfit terug. Wat je de afgelopen 3 dagen droeg, komt achteraan in de rij.
+  - **🧺 Wasmand:** heb je gelogd wat je draagt, tik dan aan wat er in de was gaat. Die stukken stelt Kastje niet meer voor.
   - **♡ Bewaren** zet de outfit bij je outfits. Daarbij kun je meteen nog stukken wisselen.
   - **Laagjes en accessoires:** bij kou (of een koude ochtend en warme middag) komt er een shirt onder je trui. Sjaal, muts en handschoenen bij kou, zonnebril en pet bij zon, een paraplu bij regen. Geef je accessoires daarvoor de juiste soort in het formulier.
   - **Tips per uur**, zoals "Regen vanaf 15:00, neem een paraplu mee" of "'s Avonds wordt het een stuk kouder".
@@ -87,6 +88,7 @@ Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht*
 - **👗 Outfits:** stel zelf outfits samen. Tik per onderdeel (bovenstuk, laag eronder, onderstuk, schoenen, jas, accessoires) op een foto. Bovenaan zie je direct hoe het samen staat, met de harmoniescore.
 - **🧥 Kast:**
   - **Zoeken** op naam, kleur, patroon, categorie of gelegenheid ("zwart werk", "streep wit").
+  - **🧺 In de was:** dit filter verschijnt zodra er iets in de wasmand zit. Meld stukken los schoon, of tik op **Alles schoon**. In het formulier van een stuk kun je **In de was** ook zelf aan- of uitvinken. Kies je zelf iets dat in de was zit (in een outfit, planning of reis), dan zie je daar een melding van.
   - **✂️ Bijsnijden:** sleep, zoom en draai je foto tot het kledingstuk mooi in het vierkant past. Daarna wordt de kleur opnieuw herkend; zonder vloer eromheen is dat nauwkeuriger.
   - **Patroon en tweede kleur:** geef aan of iets effen, gestreept, geruit, gestippeld of geprint is. Ziet Kastje een tweede kleur in de foto (bijvoorbeeld wit bij een navy-wit gestreept shirt), dan stelt hij die voor. De harmoniescore houdt er rekening mee: één druk patroon is prima, twee botsen.
   - **📷 Foto maken** opent de camera. Leg het kledingstuk op een rustige ondergrond, midden in beeld. Kastje verkleint de foto, herkent de kleur en opent het formulier. Vul daarna de naam, categorie, warmte (1–5), waterdicht, gelegenheden en eventueel de prijs in.

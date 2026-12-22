@@ -175,6 +175,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
                               <span className="item-name">{item.name}</span>
                               <span className="item-meta">
                                 {dates.length === trip.days.length ? 'elke dag' : `${dates.length}× nodig`}
+                                {item.inLaundry && ' · 🧺 nog in de was'}
                               </span>
                             </span>
                           </label>

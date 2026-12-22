@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { entryToOutfitIds } from '../outfit/diary';
+import { cleanItems, laundryItems } from '../outfit/laundry';
 import {
   outfitFromPieces,
   outfitItems,
@@ -40,6 +41,7 @@ interface Props {
   onSaveOutfit: (outfit: SavedOutfit) => void;
   onVote: (vote: OutfitVote) => void;
   onOpenWardrobe: () => void;
+  onLaundryChange: (item: ClothingItem, inLaundry: boolean) => void;
   /** Tijd voor een nieuwe back-up? */
   backupDue: boolean;
   onOpenInsights: () => void;
@@ -51,6 +53,7 @@ const DAY_LABELS = ['Vandaag', 'Morgen'];
 export function TodayView(props: Props) {
   const { items, wearLog, savedOutfits, votes, plan, weather, occasion, onOccasionChange } = props;
   const { anchor, onAnchorChange, onLogWear, onSaveOutfit, onVote, onOpenWardrobe, backupDue, onOpenInsights } = props;
+  const { onLaundryChange } = props;
   const days = weather.days?.slice(0, 2) ?? null;
 
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -73,7 +76,7 @@ export function TodayView(props: Props) {
   function suggest(index: number, extra: { avoid?: Outfit; votes?: OutfitVote[]; log?: WearLogEntry[] } = {}) {
     const w = days![index];
     return suggestOutfit({
-      items,
+      items: cleanItems(items),
       weather: w,
       wearLog: extra.log ?? wearLog,
       date: w.date,
@@ -120,7 +123,7 @@ export function TodayView(props: Props) {
   const logChanged = loggedToday !== lastLogged;
   // Net gelogd? Dan is dat de outfit van vandaag. Kies je daarna een andere gelegenheid of zet je
   // een stuk vast, dan wil je juist weer een suggestie zien.
-  const wantsOther = !!lastInputs && (occasion !== lastInputs.occasion || anchor !== lastInputs.anchor);
+  const wantsOther = !!lastInputs && (occasion !== lastInputs.occasion || anchor?.id !== lastInputs.anchor?.id);
   const useLogged = logChanged && loggedToday ? true : wantsOther ? false : showLogged;
   if (logChanged) setLastLogged(loggedToday);
   if (useLogged !== showLogged) setShowLogged(useLogged);
@@ -133,7 +136,8 @@ export function TodayView(props: Props) {
       setFromPlan(planned.map((p) => p !== null));
       setOutfits(days.map((_, i) => (i === 0 ? worn : null) ?? planned[i] ?? suggest(i)));
     }
-    setVoted([]);
+    // Staat de gelogde outfit er nog (je deed bijv. iets in de was)? Dan blijft je 👍 ook staan.
+    setVoted((current) => (useLogged && isLogged(outfits[0]) ? [current[0]] : []));
     setNoAlternative(false);
   } else if (logChanged && logged && !isLogged(outfits[0])) {
     // Vandaag gelogd via Outfits of het draagdagboek: hier hetzelfde laten zien.
@@ -305,6 +309,8 @@ export function TodayView(props: Props) {
           pinnedId={anchor?.id}
           tips={days ? weatherTips(days[day], day === 0 ? nowHour : 0) : []}
           onOpenWardrobe={onOpenWardrobe}
+          laundryCount={laundryItems(items).length}
+          onLaundryChange={day === 0 && wornToday ? onLaundryChange : undefined}
         />
       )}
 

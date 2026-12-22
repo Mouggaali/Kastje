@@ -137,7 +137,10 @@ export function OutfitBuilder(props: Props) {
                       aria-pressed={isChosen(key, item.id)}
                     >
                       <ItemPhoto item={item} />
-                      <span className="strip-name">{item.name}</span>
+                      <span className="strip-name">
+                        {item.inLaundry && '🧺 '}
+                        {item.name}
+                      </span>
                     </button>
                   ))}
                 </div>

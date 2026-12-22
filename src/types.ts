@@ -90,6 +90,8 @@ export interface ClothingItem {
   price?: number;
   /** Gearchiveerd = opgeruimd, maar terug te zetten */
   archived?: boolean;
+  /** Zit in de wasmand: niet voorstellen tot het weer schoon is */
+  inLaundry?: boolean;
   /** Wanneer het stuk is toegevoegd */
   createdAt?: number;
   /** id uit de kleurenlijst in outfit/colors.ts, bijvoorbeeld "navy" */
