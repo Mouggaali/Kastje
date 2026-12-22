@@ -50,7 +50,6 @@ interface Props {
 
 const DAY_LABELS = ['Vandaag', 'Morgen'];
 
-
 export function TodayView(props: Props) {
   const { items, wearLog, savedOutfits, votes, plan, weather, occasion, onOccasionChange } = props;
   const { anchor, onAnchorChange, onLogWear, onSaveOutfit, onVote, onOpenWardrobe, backupDue, onOpenInsights } = props;
@@ -118,8 +117,7 @@ export function TodayView(props: Props) {
   const inputs = { items, dates, occasion, anchor, plan };
   const [lastInputs, setLastInputs] = useState<typeof inputs | null>(null);
   const inputsChanged =
-    !lastInputs ||
-    (Object.keys(inputs) as (keyof typeof inputs)[]).some((key) => inputs[key] !== lastInputs[key]);
+    !lastInputs || (Object.keys(inputs) as (keyof typeof inputs)[]).some((key) => inputs[key] !== lastInputs[key]);
   const [lastLogged, setLastLogged] = useState<WearLogEntry | undefined>(undefined);
   const logChanged = loggedToday !== lastLogged;
   // Net gelogd? Dan is dat de outfit van vandaag. Kies je daarna een andere gelegenheid of zet je
@@ -165,7 +163,10 @@ export function TodayView(props: Props) {
     setShowPlanned((current) => current.map((v, i) => (i === day ? false : v)));
     if (day === 0) setShowLogged(false);
     const next = suggest(day, { avoid: outfit });
-    const ids = (o: Outfit) => outfitItems(o).map((i) => i.id).join();
+    const ids = (o: Outfit) =>
+      outfitItems(o)
+        .map((i) => i.id)
+        .join();
     setNoAlternative(ids(next) === ids(outfit));
     replaceOutfit(day, next);
   }
@@ -201,78 +202,95 @@ export function TodayView(props: Props) {
   const wornToday = isLogged(outfits[0]);
   const currentIds = piecesToIds(outfit);
   const alreadySaved = savedOutfits.some((saved) => sameOutfit(saved, currentIds));
+  const tips = days ? weatherTips(days[day], day === 0 ? nowHour : 0) : [];
   const showPicker = pickerOpen || weather.status === 'needs-place';
 
   return (
     <section className="view">
-      <div className="view-header">
-        <h1 className={weather.status === 'ready' ? 'visually-hidden' : undefined}>{DAY_LABELS[day]}</h1>
-        {weather.place && !showPicker && (
-          <button className="place-button" onClick={() => setPickerOpen(true)}>
-            Het weer in <span className="link">{weather.place.name}</span>
-          </button>
-        )}
-      </div>
-
-      {showPicker && (
-        <LocationPicker
-          message={weather.message}
-          onPick={(place) => {
-            weather.choosePlace(place);
-            setPickerOpen(false);
-          }}
-          onUseMyLocation={() => {
-            weather.locateMe();
-            setPickerOpen(false);
-          }}
-          onCancel={weather.place ? () => setPickerOpen(false) : undefined}
-        />
-      )}
-
-      {weather.status === 'locating' && !showPicker && <p className="muted">Locatie bepalen…</p>}
-      {weather.status === 'loading' && <p className="muted">Weer ophalen…</p>}
-      {weather.status === 'error' && (
-        <div className="card">
-          <p className="error">{weather.message}</p>
-          <button className="button" onClick={weather.retry}>
-            Opnieuw proberen
-          </button>
+      <section className="weather" aria-label="Weer">
+        <div className="view-header">
+          <h1 className={weather.status === 'ready' ? 'visually-hidden' : undefined}>{DAY_LABELS[day]}</h1>
+          {weather.place && !showPicker && (
+            <button className="place-button" onClick={() => setPickerOpen(true)}>
+              Het weer in <span className="link">{weather.place.name.split(',')[0]}</span>
+            </button>
+          )}
         </div>
-      )}
 
-      {weather.status === 'ready' && weather.offline && weather.fetchedAt && (
-        <p className="notice">
-          Je bent offline. Dit is het weer van{' '}
-          {new Date(weather.fetchedAt).toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}.{' '}
-          <button className="link-button" onClick={weather.retry}>
-            Opnieuw proberen
-          </button>
-        </p>
-      )}
+        {showPicker && (
+          <LocationPicker
+            message={weather.message}
+            onPick={(place) => {
+              weather.choosePlace(place);
+              setPickerOpen(false);
+            }}
+            onUseMyLocation={() => {
+              weather.locateMe();
+              setPickerOpen(false);
+            }}
+            onCancel={weather.place ? () => setPickerOpen(false) : undefined}
+          />
+        )}
+
+        {weather.status === 'locating' && !showPicker && <p className="muted">Locatie bepalen…</p>}
+        {weather.status === 'loading' && <p className="muted">Weer ophalen…</p>}
+        {weather.status === 'error' && (
+          <div className="card">
+            <p className="error">{weather.message}</p>
+            <button className="button" onClick={weather.retry}>
+              Opnieuw proberen
+            </button>
+          </div>
+        )}
+
+        {weather.status === 'ready' && weather.offline && weather.fetchedAt && (
+          <p className="notice">
+            Je bent offline. Dit is het weer van{' '}
+            {new Date(weather.fetchedAt).toLocaleString('nl-NL', {
+              weekday: 'long',
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+            .{' '}
+            <button className="link-button" onClick={weather.retry}>
+              Opnieuw proberen
+            </button>
+          </p>
+        )}
+
+        {weather.status === 'ready' && days && (
+          <>
+            <div className="weather-row">
+              {days.map((w, index) => (
+                <WeatherCard
+                  key={w.date}
+                  label={DAY_LABELS[index]}
+                  weather={w}
+                  selected={day === index}
+                  onSelect={() => selectDay(index)}
+                />
+              ))}
+            </div>
+            <p className="weather-line">
+              {describeWeather(days[day].weatherCode)}, voelt als {days[day].feelsLikeMin}° tot {days[day].feelsLikeMax}
+              °. {days[day].rainChance}% kans op regen, wind tot {days[day].windSpeed} km/u.
+            </p>
+            {tips.length > 0 && (
+              <ul className="tips" aria-label="Tips voor deze dag">
+                {tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
 
       {weather.status === 'ready' && days && (
         <>
-          <div className="weather-row">
-            {days.map((w, index) => (
-              <WeatherCard
-                key={w.date}
-                label={DAY_LABELS[index]}
-                weather={w}
-                selected={day === index}
-                onSelect={() => selectDay(index)}
-              />
-            ))}
-          </div>
-          <p className="weather-line">
-            {describeWeather(days[day].weatherCode)}, voelt als {days[day].feelsLikeMin}° tot {days[day].feelsLikeMax}°.{' '}
-            {days[day].rainChance}% kans op regen, wind tot {days[day].windSpeed} km/u.
-          </p>
-
+          <h2 className="outfit-title">{day === 0 ? 'Outfit voor vandaag' : 'Outfit voor morgen'}</h2>
           <div className="chip-row occasion-row" role="group" aria-label="Gelegenheid">
-            <button
-              className={occasion === null ? 'chip chip--active' : 'chip'}
-              onClick={() => onOccasionChange(null)}
-            >
+            <button className={occasion === null ? 'chip chip--active' : 'chip'} onClick={() => onOccasionChange(null)}>
               Alles
             </button>
             {OCCASIONS.map((o) => (
@@ -299,7 +317,6 @@ export function TodayView(props: Props) {
 
       {weather.status === 'ready' && outfit && (
         <OutfitCard
-          title={day === 0 ? 'Outfit voor vandaag' : 'Outfit voor morgen'}
           outfit={outfit}
           planned={isPlanned}
           onAnother={anotherSuggestion}
@@ -312,7 +329,6 @@ export function TodayView(props: Props) {
           voted={voted[day]}
           onPin={(item) => onAnchorChange(item.id === anchor?.id ? null : item)}
           pinnedId={anchor?.id}
-          tips={days ? weatherTips(days[day], day === 0 ? nowHour : 0) : []}
           onOpenWardrobe={onOpenWardrobe}
           laundryCount={laundryItems(items).length}
           onLaundryChange={day === 0 && wornToday ? onLaundryChange : undefined}

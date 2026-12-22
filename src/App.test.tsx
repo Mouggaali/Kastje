@@ -138,7 +138,10 @@ describe('Vandaag', () => {
   it('toont een outfit met harmoniescore voor het weer', async () => {
     render(<App />);
     expect(await screen.findByText('Outfit voor vandaag')).toBeTruthy();
-    expect(screen.getByText(/Het is 6 °C en droog/)).toBeTruthy();
+    // Alles over het weer staat in het weerblok, en alleen daar.
+    const weather = within(screen.getByRole('region', { name: 'Weer' }));
+    expect(weather.getByText(/voelt als 6° tot 6°/)).toBeTruthy();
+    expect(document.querySelector('.outfit')?.textContent).not.toMatch(/°|kans op regen/);
     expect(document.querySelector('.harmony')?.textContent).toMatch(/Kleurharmonie \d+ van 100/);
   });
 

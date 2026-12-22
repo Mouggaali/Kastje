@@ -7,7 +7,6 @@ import { LaundryPicker } from './LaundryPicker';
 import { OutfitCollage } from './OutfitCollage';
 
 interface Props {
-  title: string;
   outfit: Outfit;
   /** Komt dit uit de weekplanner? */
   planned: boolean;
@@ -27,8 +26,6 @@ interface Props {
   /** Tik op een foto om dat stuk vast te zetten */
   onPin: (item: ClothingItem) => void;
   pinnedId?: string;
-  /** Tips op basis van het weer per uur */
-  tips: string[];
   onOpenWardrobe: () => void;
   /** Hoeveel stukken er in de was zitten */
   laundryCount: number;
@@ -37,14 +34,13 @@ interface Props {
 }
 
 export function OutfitCard(props: Props) {
-  const { title, outfit, planned, onAnother, onWear, worn, noAlternative, onKeep, saved } = props;
-  const { onVote, voted, onPin, pinnedId, tips, onOpenWardrobe, laundryCount, onLaundryChange } = props;
+  const { outfit, planned, onAnother, onWear, worn, noAlternative, onKeep, saved } = props;
+  const { onVote, voted, onPin, pinnedId, onOpenWardrobe, laundryCount, onLaundryChange } = props;
   const pieces = outfitItems(outfit);
   const hasPieces = pieces.length > 0;
 
   return (
     <article className="outfit">
-      <h2 className="visually-hidden">{title}</h2>
       {planned && <p className="planned">Dit had je gepland</p>}
 
       <OutfitCollage pieces={outfit} onTileClick={onPin} pinnedId={pinnedId} />
@@ -80,14 +76,7 @@ export function OutfitCard(props: Props) {
       )}
       {hasPieces && onLaundryChange && <LaundryPicker items={pieces} onChange={onLaundryChange} />}
 
-      <p className="explanation">{outfit.explanation}</p>
-      {tips.length > 0 && (
-        <ul className="tips" aria-label="Tips voor deze dag">
-          {tips.map((tip) => (
-            <li key={tip}>{tip}</li>
-          ))}
-        </ul>
-      )}
+      {outfit.explanation && <p className="explanation">{outfit.explanation}</p>}
       {hasPieces && <HarmonyBadge harmony={outfit.harmony} />}
 
       {hasPieces && onVote && (

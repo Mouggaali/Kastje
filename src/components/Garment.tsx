@@ -31,7 +31,10 @@ const ACCESSORIES: Partial<Record<AccessoryType, { body: string; detail?: string
   handschoenen: { body: 'M34 88V60L20 46 27 39 36 46V18H44V12H52V16H60V22H68V88Z', detail: 'M34 76H68' },
   pet: { body: 'M22 60Q22 30 50 30 78 30 78 58L95 66Q94 72 84 70L22 66Z', detail: 'M22 60 78 58M50 30V59' },
   zonnebril: { body: 'M8 38H44V44H56V38H92V50Q90 66 75 66 60 66 57 51H43Q40 66 25 66 10 66 8 50Z' },
-  paraplu: { body: 'M10 54Q12 20 50 18 88 20 90 54 80 46 70 54 60 46 50 54 40 46 30 54 20 46 10 54Z', detail: 'M50 54V82Q50 90 42 88' },
+  paraplu: {
+    body: 'M10 54Q12 20 50 18 88 20 90 54 80 46 70 54 60 46 50 54 40 46 30 54 20 46 10 54Z',
+    detail: 'M50 54V82Q50 90 42 88',
+  },
   tas: { body: 'M20 42H80L86 88H14Z', detail: 'M34 50V34Q34 20 50 20 66 20 66 34V50' },
   riem: { body: 'M6 44H94V58H6Z', detail: 'M12 38H32V64H12ZM22 51H36' },
 };
@@ -63,6 +66,8 @@ export function Garment({ item }: { item: ClothingItem }) {
   // Zonder tweede kleur tekenen we het patroon in wit, of in zwart op een licht stuk.
   const light = ['wit', 'beige', 'geel'].includes(item.color);
   const second = item.color2 ? colorInfo(item.color2).hex : light ? '#232323' : '#f8f7f4';
+  // Naden en knopen: licht op een donker stuk en andersom, zodat je ze altijd ziet.
+  const dark = ['zwart', 'navy', 'bordeaux', 'bruin', 'paars'].includes(item.color);
   return (
     <svg className="garment" viewBox="0 0 100 100" aria-hidden="true">
       <path d={shape.body} fill={color} />
@@ -75,7 +80,7 @@ export function Garment({ item }: { item: ClothingItem }) {
         </>
       )}
       <path className="garment-line" d={shape.body} />
-      {shape.detail && <path className="garment-line" d={shape.detail} />}
+      {shape.detail && <path className={dark ? 'garment-seam garment-seam--light' : 'garment-seam'} d={shape.detail} />}
     </svg>
   );
 }

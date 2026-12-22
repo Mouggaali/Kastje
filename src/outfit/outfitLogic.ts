@@ -428,7 +428,7 @@ export function suggestOutfit(options: SuggestOptions): Outfit {
     ...chosen,
     needsJacket: conditions.needsJacket,
     missing,
-    explanation,
+    explanation: explanation.trim(),
     harmony: harmonyScore(outfitItems(chosen)),
   };
 }
@@ -480,16 +480,9 @@ const ACCESSORY_NOUNS: Partial<Record<AccessoryType, string>> = {
   paraplu: 'een paraplu',
 };
 
+/** Uitleg over de kleding zelf. Het weer staat al in het weerblok op Vandaag, dus dat herhalen we hier niet. */
 export function explain(weather: DayWeather, chosen: OutfitPieces): string {
-  const { rainy, windy } = weatherConditions(weather);
-
-  const circumstances: string[] = [];
-  if (rainy) circumstances.push(`${weather.rainChance}% kans op regen`);
-  if (windy) circumstances.push('veel wind');
-  const weatherText =
-    circumstances.length > 0
-      ? `Het is ${weather.feelsLike} °C met ${joinDutch(circumstances)}`
-      : `Het is ${weather.feelsLike} °C en droog`;
+  const { rainy } = weatherConditions(weather);
 
   const reasons: string[] = [];
   if (chosen.top) {
@@ -505,7 +498,8 @@ export function explain(weather: DayWeather, chosen: OutfitPieces): string {
   }
   if (rainy && chosen.shoes?.waterproof) reasons.push(describeItem(chosen.shoes, ['waterdicht']));
 
-  let text = reasons.length > 0 ? `${weatherText}, daarom ${joinDutch(reasons)}.` : `${weatherText}.`;
+  const summary = joinDutch(reasons);
+  let text = summary && `${summary[0].toUpperCase()}${summary.slice(1)}.`;
 
   // Accessoires, gegroepeerd per reden: "Pak ook een sjaal en een muts tegen de kou."
   const byReason = new Map<string, string[]>();
@@ -518,5 +512,5 @@ export function explain(weather: DayWeather, chosen: OutfitPieces): string {
   const hasUmbrella = chosen.accessories?.some((a) => a.accessoryType === 'paraplu');
   if (rainy && chosen.jacket && !chosen.jacket.waterproof && !hasUmbrella) text += ' Let op: je jas is niet waterdicht.';
   if (rainy && !chosen.jacket && !hasUmbrella) text += ' Neem een paraplu mee.';
-  return text;
+  return text.trim();
 }

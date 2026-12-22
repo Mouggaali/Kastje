@@ -75,7 +75,7 @@ describe('suggestOutfit', () => {
     expect(outfit.bottom?.id).toBe('jeans');
     expect(outfit.explanation).toBe(
       // Onder de 8 °C komt er een shirt onder de trui (zie "laagjes en accessoires").
-      'Het is 6 °C met 70% kans op regen, daarom een warme trui met een shirt eronder, een waterdichte jas en waterdichte schoenen.',
+      'Een warme trui met een shirt eronder, een waterdichte jas en waterdichte schoenen.',
     );
   });
 
@@ -85,7 +85,7 @@ describe('suggestOutfit', () => {
     expect(outfit.jacket).toBeUndefined();
     expect(outfit.top?.id).toBe('t-shirt');
     expect(outfit.bottom?.id).toBe('korte broek');
-    expect(outfit.explanation).toBe('Het is 25 °C en droog, daarom een luchtig shirt.');
+    expect(outfit.explanation).toBe('Een luchtig shirt.');
   });
 
   it('combineert maximaal één felle kleur', () => {
@@ -140,7 +140,7 @@ describe('suggestOutfit', () => {
   it('meldt wat ontbreekt bij een lege kast, zonder te crashen', () => {
     const outfit = suggestOutfit({ items: [], weather: weather(6, 70), wearLog: [], date: TODAY, random: noRandom });
     expect(outfit.missing).toEqual(['jas', 'bovenstuk', 'onderstuk', 'schoenen']);
-    expect(outfit.explanation).toBe('Het is 6 °C met 70% kans op regen. Neem een paraplu mee.');
+    expect(outfit.explanation).toBe('Neem een paraplu mee.');
   });
 });
 
@@ -227,7 +227,7 @@ describe('laagjes en accessoires', () => {
     expect(outfit.top?.id).toBe('wollen trui');
     expect(outfit.layer?.id).toBe('t-shirt');
     expect(outfit.accessories?.map((a) => a.id)).toEqual(['sjaal', 'muts']);
-    expect(outfit.explanation).toContain('een warme trui met een shirt eronder');
+    expect(outfit.explanation).toContain('Een warme trui met een shirt eronder');
     expect(outfit.explanation).toContain('Pak ook een sjaal en een muts tegen de kou.');
   });
 
@@ -333,7 +333,7 @@ describe('jurken', () => {
     const outfit = suggestOutfit({ ...base, items: [...wardrobe, dress], anchor: dress });
     expect(outfitItems(outfit).map((i) => i.id)).toEqual(['jurk', 'sneakers']);
     expect(outfit.missing).toEqual([]);
-    expect(outfit.explanation).toContain('een luchtige jurk');
+    expect(outfit.explanation).toContain('Een luchtige jurk');
   });
 
   it('kiest een jurk als er geen compleet setje is, en anders bij het weer', () => {
