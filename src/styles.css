@@ -83,6 +83,7 @@ input:not([type='radio'], [type='checkbox'], [type='file']), select {
 
 .muted { color: var(--ink-soft); margin: 8px 0; }
 .error { color: var(--danger); margin: 0; }
+.notice.notice--error { background: var(--danger-soft); }
 .empty { color: var(--ink-soft); text-align: center; padding: 48px 16px; }
 
 /* ---------- Knoppen ---------- */
@@ -218,7 +219,7 @@ input:not([type='radio'], [type='checkbox'], [type='file']), select {
 
 .builder-preview {
   background: var(--bg); border-radius: var(--radius); padding: 10px;
-  min-height: 72px; display: grid; place-items: center;
+  min-height: 72px; flex-shrink: 0; display: grid; place-items: center;
 }
 .builder-preview .collage { margin: 0; width: 100%; }
 .builder-preview .muted { margin: 0; text-align: center; }

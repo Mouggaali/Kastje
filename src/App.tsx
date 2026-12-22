@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { InsightsView } from './components/InsightsView';
 import { OutfitsView } from './components/OutfitsView';
 import { PlanView } from './components/PlanView';
@@ -7,6 +7,7 @@ import { TodayView } from './components/TodayView';
 import { WardrobeView } from './components/WardrobeView';
 import { cleanupOrphanPhotos, deletePhoto } from './data/photos';
 import {
+  hasUnsavedData,
   loadItems,
   loadLastBackup,
   loadOccasion,
@@ -15,6 +16,8 @@ import {
   loadTrip,
   loadVotes,
   loadWearLog,
+  requestPersistentStorage,
+  retryUnsaved,
   saveItems,
   saveLastBackup,
   saveOccasion,
@@ -23,6 +26,7 @@ import {
   saveTrip,
   saveVotes,
   saveWearLog,
+  subscribeSaveStatus,
 } from './data/storage';
 import type { ClothingItem, Occasion, OutfitVote, PlannedDay, SavedOutfit, Trip, WearLogEntry } from './types';
 import { useWeather } from './weather/useWeather';
@@ -55,6 +59,7 @@ export default function App() {
   // Moment waarop de app opende; voor de back-upherinnering (Date.now mag niet tijdens het renderen).
   const [openedAt] = useState(() => Date.now());
   const weather = useWeather();
+  const saveFailed = useSyncExternalStore(subscribeSaveStatus, hasUnsavedData);
 
   // Elke wijziging direct bewaren.
   useEffect(() => saveItems(items), [items]);
@@ -74,6 +79,11 @@ export default function App() {
   // Herinnering: je hebt eigen kleding ingevoerd, maar al 14 dagen (of nooit) een back-up gemaakt.
   const hasOwnItems = items.some((i) => !i.id.startsWith('voorbeeld-'));
   const backupDue = hasOwnItems && (!lastBackup || openedAt - lastBackup > BACKUP_REMINDER_DAYS * 86_400_000);
+
+  // Zodra er eigen kleding in staat, is die het bewaren waard.
+  useEffect(() => {
+    if (hasOwnItems) requestPersistentStorage().catch(() => {});
+  }, [hasOwnItems]);
 
   /** "Dit draag ik vandaag": vervangt een eventuele eerdere keuze voor dezelfde dag. */
   function logWear(date: string, itemIds: string[]) {
@@ -132,6 +142,15 @@ export default function App() {
   return (
     <div className="app">
       <main>
+        {saveFailed && (
+          <p className="notice notice--error" role="alert">
+            ⚠️ Je laatste wijziging is niet bewaard, waarschijnlijk omdat de opslag van dit apparaat vol is. Maak ruimte
+            vrij en probeer het opnieuw voordat je Kastje sluit.{' '}
+            <button className="link-button" onClick={retryUnsaved}>
+              Opnieuw proberen
+            </button>
+          </p>
+        )}
         {/* Vandaag blijft altijd bestaan (alleen verborgen), zodat de gekozen en gelogde outfit
             niet verdwijnt als je even naar een ander tabblad gaat. */}
         <div hidden={tab !== 'vandaag'} data-tab="vandaag">

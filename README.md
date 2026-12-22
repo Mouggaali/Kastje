@@ -55,6 +55,8 @@ Alles staat alleen op het apparaat waarop je Kastje gebruikt. Wis je je browserg
 - **Inzicht → Back-up terugzetten** zet zo'n bestand terug. Alles wat nu in Kastje staat, wordt daarbij vervangen; de app vraagt eerst om bevestiging.
 - Heb je eigen kleding ingevoerd en al 14 dagen geen back-up gemaakt, dan krijg je een herinnering op Vandaag.
 
+Lukt opslaan een keer niet (bijvoorbeeld omdat je apparaat vol is), dan zie je bovenaan een melding met **Opnieuw proberen**.
+
 ## Andere commando's
 
 | Commando | Wat het doet |
@@ -75,13 +77,13 @@ Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht*
   - **Tik op een foto** om dat stuk vast te zetten (📌). De rest van de outfit wordt eromheen gekozen. Nog eens tikken maakt het weer los.
   - **👍 / 👎:** combinaties die je goedkeurt komen vaker terug, en afgekeurde minder. 👎 geeft meteen iets anders.
   - **Andere suggestie** geeft een nieuwe variant.
-  - **Dit draag ik vandaag** onthoudt wat je aanhebt. Wat je de afgelopen 3 dagen droeg, komt achteraan in de rij.
+  - **Dit draag ik vandaag** onthoudt wat je aanhebt; ook na het sluiten van de app zie je die outfit terug. Wat je de afgelopen 3 dagen droeg, komt achteraan in de rij.
   - **♡ Bewaren** zet de outfit bij je outfits. Daarbij kun je meteen nog stukken wisselen.
   - **Laagjes en accessoires:** bij kou (of een koude ochtend en warme middag) komt er een shirt onder je trui. Sjaal, muts en handschoenen bij kou, zonnebril en pet bij zon, een paraplu bij regen. Geef je accessoires daarvoor de juiste soort in het formulier.
   - **Tips per uur**, zoals "Regen vanaf 15:00, neem een paraplu mee" of "'s Avonds wordt het een stuk kouder".
   - Heb je voor vandaag of morgen iets gepland, dan zie je eerst die outfit (📅).
 - **📅 Plannen:** de komende 7 dagen met het weerbericht. Tik op **Plan**: Kastje stelt iets voor dat bij het weer van die dag past, en jij past het aan zoals je wilt.
-  - **🧳 Reis plannen:** kies een bestemming en data (tot 16 dagen vooruit). Kastje haalt het weer daar op, maakt per dag een outfit en één **paklijst** om af te vinken. Dagen met vergelijkbaar weer krijgen dezelfde kleding, zodat je koffer klein blijft.
+  - **🧳 Reis plannen:** kies een bestemming en data (tot 16 dagen vooruit). Kastje haalt het weer daar op, maakt per dag een outfit en één **paklijst** om af te vinken. Broeken, schoenen en jassen draag je gewoon vaker, zodat je koffer klein blijft; shirts en jurken wisselen na 2 keer dragen, truien na 4 keer (als je iets vergelijkbaars hebt).
 - **👗 Outfits:** stel zelf outfits samen. Tik per onderdeel (bovenstuk, laag eronder, onderstuk, schoenen, jas, accessoires) op een foto. Bovenaan zie je direct hoe het samen staat, met de harmoniescore.
 - **🧥 Kast:**
   - **Zoeken** op naam, kleur, patroon, categorie of gelegenheid ("zwart werk", "streep wit").
@@ -111,6 +113,7 @@ Je vindt ze in `src/outfit/outfitLogic.ts`. Bovenaan dat bestand staan de instel
 - Bij veel wind (vanaf 30 km/u) wordt het een niveau warmer.
 - Een jas komt erbij onder 15 °C, bij regen (vanaf 40 % kans) of bij veel wind.
 - Bij regen krijgen waterdichte jassen en schoenen de voorkeur.
+- Een **jurk** vervangt boven- en onderstuk. In de outfitbouwer kun je er zelf nog een trui overheen kiezen.
 - **Kleuren:** neutrale kleuren (zwart, wit, grijs, beige, bruin, navy, denim) passen bij alles. Per outfit is er maximaal één felle kleur (rood, oranje, geel, roze, felgroen).
 - Elk kledingstuk krijgt strafpunten en het stuk met de minste punten wint. Strafpunten krijg je voor:
   - te warm of te koud

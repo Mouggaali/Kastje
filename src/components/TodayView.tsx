@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { entryToOutfitIds } from '../outfit/diary';
 import {
   outfitFromPieces,
   outfitItems,
@@ -59,6 +60,8 @@ export function TodayView(props: Props) {
   const [fromPlan, setFromPlan] = useState<boolean[]>([]);
   // Per dag: tonen we de geplande outfit (true) of suggesties (false)?
   const [showPlanned, setShowPlanned] = useState([true, true]);
+  // Vandaag: tonen we wat je al logde (true), of vroeg je daarna om iets anders (false)?
+  const [showLogged, setShowLogged] = useState(true);
   const [voted, setVoted] = useState<(1 | -1 | undefined)[]>([]);
   const [noAlternative, setNoAlternative] = useState(false);
   const [keeping, setKeeping] = useState(false);
@@ -89,6 +92,18 @@ export function TodayView(props: Props) {
     return outfitItems(pieces).length > 0 ? outfitFromPieces(pieces, days![index]) : null;
   }
 
+  const todayDate = days?.[0]?.date;
+  const loggedToday = wearLog.find((entry) => entry.date === todayDate);
+
+  /** Wat je vandaag al logde, zodat je dat na het herstarten van de app terugziet. */
+  function loggedOutfit(): Outfit | null {
+    if (!days || !loggedToday) return null;
+    const pieces = resolveSavedOutfit(entryToOutfitIds(loggedToday.itemIds, items), items);
+    return outfitItems(pieces).length > 0 ? outfitFromPieces(pieces, days[0]) : null;
+  }
+  const logged = loggedOutfit();
+  const isLogged = (o?: Outfit) => !!logged && !!o && sameOutfit(piecesToIds(logged), piecesToIds(o));
+
   // Nieuwe outfits als het weer binnen is, of als kast, gelegenheid, vastgezet stuk of planning verandert.
   // Bewust niet bij het loggen of stemmen, anders verspringt de outfit die je net koos.
   // (Dit is het patroon "state aanpassen als de invoer verandert" uit de React-documentatie:
@@ -101,15 +116,29 @@ export function TodayView(props: Props) {
   const inputsChanged =
     !lastInputs ||
     (Object.keys(inputs) as (keyof typeof inputs)[]).some((key) => inputs[key] !== lastInputs[key]);
+  const [lastLogged, setLastLogged] = useState<WearLogEntry | undefined>(undefined);
+  const logChanged = loggedToday !== lastLogged;
+  // Net gelogd? Dan is dat de outfit van vandaag. Kies je daarna een andere gelegenheid of zet je
+  // een stuk vast, dan wil je juist weer een suggestie zien.
+  const wantsOther = !!lastInputs && (occasion !== lastInputs.occasion || anchor !== lastInputs.anchor);
+  const useLogged = logChanged && loggedToday ? true : wantsOther ? false : showLogged;
+  if (logChanged) setLastLogged(loggedToday);
+  if (useLogged !== showLogged) setShowLogged(useLogged);
+
   if (inputsChanged) {
     setLastInputs(inputs);
     if (days) {
-      const planned = days.map((_, i) => (showPlanned[i] ? plannedOutfit(i) : null));
+      const worn = useLogged ? logged : null;
+      const planned = days.map((_, i) => (showPlanned[i] && !(i === 0 && worn) ? plannedOutfit(i) : null));
       setFromPlan(planned.map((p) => p !== null));
-      setOutfits(days.map((_, i) => planned[i] ?? suggest(i)));
+      setOutfits(days.map((_, i) => (i === 0 ? worn : null) ?? planned[i] ?? suggest(i)));
     }
     setVoted([]);
     setNoAlternative(false);
+  } else if (logChanged && logged && !isLogged(outfits[0])) {
+    // Vandaag gelogd via Outfits of het draagdagboek: hier hetzelfde laten zien.
+    replaceOutfit(0, logged);
+    if (days?.[1] && !fromPlan[1]) replaceOutfit(1, suggest(1));
   }
 
   function selectDay(index: number) {
@@ -129,6 +158,7 @@ export function TodayView(props: Props) {
   function anotherSuggestion() {
     if (!days || !outfit) return;
     setShowPlanned((current) => current.map((v, i) => (i === day ? false : v)));
+    if (day === 0) setShowLogged(false);
     const next = suggest(day, { avoid: outfit });
     const ids = (o: Outfit) => outfitItems(o).map((i) => i.id).join();
     setNoAlternative(ids(next) === ids(outfit));
@@ -148,6 +178,7 @@ export function TodayView(props: Props) {
         return copy;
       });
     } else {
+      if (day === 0) setShowLogged(false);
       // 👎 = meteen iets anders laten zien, rekening houdend met deze stem.
       replaceOutfit(day, suggest(day, { avoid: outfit, votes: [...votes, entry] }));
     }
@@ -161,10 +192,8 @@ export function TodayView(props: Props) {
     replaceOutfit(1, suggest(1, { log }));
   }
 
-  const todayDate = days?.[0]?.date;
-  const loggedToday = wearLog.find((entry) => entry.date === todayDate);
   const todayIds = outfitItems(outfits[0]).map((i) => i.id);
-  const wornToday = !!loggedToday && loggedToday.itemIds.join() === todayIds.join();
+  const wornToday = isLogged(outfits[0]);
   const currentIds = piecesToIds(outfit);
   const alreadySaved = savedOutfits.some((saved) => sameOutfit(saved, currentIds));
   const showPicker = pickerOpen || weather.status === 'needs-place';

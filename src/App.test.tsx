@@ -6,6 +6,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { toDateString } from './outfit/outfitLogic';
 import type { ClothingItem } from './types';
 import { fakeHourly, fakeWeatherFetch } from './test/fakeWeather';
 
@@ -164,6 +165,38 @@ describe('Vandaag', () => {
 
     expect(cardNames()).toEqual(outfit);
     expect(screen.getByRole('button', { name: '✓ Gelogd voor vandaag' })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem('kastje.wearLog')!)).toHaveLength(1);
+  });
+
+  it('na het herstarten zie je de outfit die je vandaag al logde', async () => {
+    localStorage.setItem('kastje.wearLog', JSON.stringify([{ date: toDateString(new Date()), itemIds: ['navy', 'jeans'] }]));
+    // Zonder het log zouden er ook sneakers bij zitten.
+    render(<App />);
+    await screen.findByText('Outfit voor vandaag');
+    expect(cardNames()).toEqual(['Navy trui', 'Blauwe jeans']);
+    expect(screen.getByRole('button', { name: '✓ Gelogd voor vandaag' })).toBeTruthy();
+
+    // Een andere suggestie vragen kan nog steeds, ook via de gelegenheid.
+    fireEvent.click(screen.getByRole('button', { name: 'Casual' }));
+    expect(cardNames()).toContain('Witte sneakers');
+    expect(screen.getByRole('button', { name: 'Dit draag ik vandaag' })).toBeTruthy();
+  });
+
+  it('meldt het als opslaan mislukt, en de melding verdwijnt als het weer lukt', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    render(<App />);
+    await screen.findByText('Outfit voor vandaag');
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Dit draag ik vandaag' }));
+    expect(screen.getByRole('alert').textContent).toContain('niet bewaard');
+
+    full.mockRestore();
+    fireEvent.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Opnieuw proberen' }));
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(JSON.parse(localStorage.getItem('kastje.wearLog')!)).toHaveLength(1);
   });
 

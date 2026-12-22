@@ -34,12 +34,45 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
+// ---------- Mislukt opslaan ----------
+
+/** Wat nog niet bewaard kon worden (bijv. omdat de opslag vol is), per sleutel. */
+const unsaved = new Map<string, unknown>();
+const saveListeners = new Set<() => void>();
+
+/** Voor `useSyncExternalStore`: seint als opslaan mislukt, of juist weer lukt. */
+export function subscribeSaveStatus(listener: () => void): () => void {
+  saveListeners.add(listener);
+  return () => saveListeners.delete(listener);
+}
+
+/** true zolang er een wijziging is die niet bewaard kon worden. */
+export function hasUnsavedData(): boolean {
+  return unsaved.size > 0;
+}
+
+/** Probeert alles wat nog niet bewaard is opnieuw op te slaan. */
+export function retryUnsaved(): void {
+  for (const [key, value] of [...unsaved]) write(key, value);
+}
+
 function write(key: string, value: unknown): void {
+  const before = unsaved.size;
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    unsaved.delete(key);
   } catch (error) {
     console.warn('Opslaan mislukt', error);
+    // Het bewaarde weer is alleen een reservekopie: daar hoef je geen melding van te krijgen.
+    if (key !== KEYS.weatherCache) unsaved.set(key, value);
   }
+  if (unsaved.size !== before) saveListeners.forEach((listener) => listener());
+}
+
+/** Vraagt de browser om de gegevens van Kastje niet op te ruimen als het apparaat vol raakt. */
+export async function requestPersistentStorage(): Promise<void> {
+  if (await navigator.storage?.persisted?.()) return;
+  await navigator.storage?.persist?.();
 }
 
 /**
@@ -47,7 +80,7 @@ function write(key: string, value: unknown): void {
  * zodat oude gegevens blijven werken.
  */
 export function normalizeItem(raw: Partial<ClothingItem> & { id: string }): ClothingItem {
-  return {
+  const item: ClothingItem = {
     name: 'Naamloos',
     category: 'shirt',
     color: 'zwart',
@@ -58,6 +91,9 @@ export function normalizeItem(raw: Partial<ClothingItem> & { id: string }): Clot
     ...raw,
     occasions: Array.isArray(raw.occasions) && raw.occasions.length > 0 ? raw.occasions : ['casual'],
   };
+  // Vroeger waren rok en jurk samen één categorie. De naam verraadt meestal welke van de twee het is.
+  if ((item.category as string) === 'rokjurk') item.category = /jurk|dress/i.test(item.name) ? 'jurk' : 'rok';
+  return item;
 }
 
 /** Bij de allereerste keer staat er nog niets: dan krijg je de voorbeeldstukken. */

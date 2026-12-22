@@ -39,6 +39,18 @@ describe('applyData', () => {
     expect(storage.dump()).toEqual({ 'kastje.items': '["nieuw"]', 'iets.anders': 'x' });
   });
 
+  it('laat je kast zoals hij was als de back-up niet past', () => {
+    const original = { 'kastje.items': '["oud"]', 'kastje.votes': '[1]' };
+    const storage = fakeStorage(original);
+    const { setItem } = storage;
+    storage.setItem = (k, v) => {
+      if (v.length > 20) throw new Error('QuotaExceededError');
+      setItem(k, v);
+    };
+    expect(() => applyData(storage, { 'kastje.votes': '[]', 'kastje.items': 'x'.repeat(21) })).toThrow(/past niet/);
+    expect(storage.dump()).toEqual(original);
+  });
+
   it('een back-up maken en terugzetten geeft precies hetzelfde', () => {
     const original = { 'kastje.items': '[{"id":"a"}]', 'kastje.outfits': '[]', 'kastje.plan': '[{"date":"2026-11-22"}]' };
     const data = collectData(fakeStorage(original));

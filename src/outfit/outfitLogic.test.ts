@@ -91,7 +91,7 @@ describe('suggestOutfit', () => {
   it('combineert maximaal één felle kleur', () => {
     const items = [
       item('rood shirt', 'shirt', 1, { color: 'rood' }),
-      item('gele rok', 'rokjurk', 1, { color: 'geel' }), // past qua warmte het best, maar clasht
+      item('gele rok', 'rok', 1, { color: 'geel' }), // past qua warmte het best, maar clasht
       item('zwarte short', 'broek', 2, { color: 'zwart' }),
       item('sneakers', 'schoenen', 1, { color: 'wit' }),
     ];
@@ -322,5 +322,31 @@ describe('hulpfuncties', () => {
   it('colorsClash: neutraal past bij alles, twee felle kleuren niet', () => {
     expect(colorsClash(['rood', 'zwart', 'denim'])).toBe(false);
     expect(colorsClash(['rood', 'geel'])).toBe(true);
+  });
+});
+
+describe('jurken', () => {
+  const dress = item('jurk', 'jurk', 1);
+  const base = { weather: weather(25), wearLog: [], date: TODAY, random: noRandom };
+
+  it('een jurk vervangt boven- en onderstuk', () => {
+    const outfit = suggestOutfit({ ...base, items: [...wardrobe, dress], anchor: dress });
+    expect(outfitItems(outfit).map((i) => i.id)).toEqual(['jurk', 'sneakers']);
+    expect(outfit.missing).toEqual([]);
+    expect(outfit.explanation).toContain('een luchtige jurk');
+  });
+
+  it('kiest een jurk als er geen compleet setje is, en anders bij het weer', () => {
+    const noTops = wardrobe.filter((i) => i.category !== 'shirt' && i.category !== 'trui');
+    expect(suggestOutfit({ ...base, items: [...noTops, dress] }).bottom?.id).toBe('jurk');
+    const cold = suggestOutfit({ ...base, weather: weather(6), items: [...wardrobe, dress] });
+    expect([cold.top?.id, cold.bottom?.id]).toEqual(['wollen trui', 'jeans']);
+  });
+
+  it('kiest geen jurk als er een bovenstuk of broek is vastgezet', () => {
+    for (const anchor of [wardrobe[0], wardrobe[5]]) {
+      const outfit = suggestOutfit({ ...base, items: [...wardrobe, dress], anchor });
+      expect([outfit.top?.id, outfit.bottom?.id]).toEqual(['t-shirt', 'korte broek']);
+    }
   });
 });

@@ -86,6 +86,8 @@ export interface SuggestOptions {
   anchor?: ClothingItem | null;
   /** Je 👍 en 👎 op eerdere suggesties */
   votes?: OutfitVote[];
+  /** Extra strafpunten per stuk, bijv. voor kleding die op reis al vaak genoeg gedragen is */
+  extraPenalty?: (item: ClothingItem) => number;
   /** Te vervangen in tests, zodat de uitkomst voorspelbaar is. */
   random?: () => number;
 }
@@ -102,9 +104,10 @@ export type OutfitIds = Partial<Record<Slot | 'layer', string>> & { accessories?
 
 export const SLOTS: Slot[] = ['top', 'bottom', 'shoes', 'jacket'];
 
+/** Een jurk telt als onderstuk, maar er hoort geen bovenstuk bij (zie `suggestOutfit`). */
 export const SLOT_CATEGORIES: Record<Slot, Category[]> = {
   top: ['shirt', 'trui'],
-  bottom: ['broek', 'rokjurk'],
+  bottom: ['broek', 'rok', 'jurk'],
   shoes: ['schoenen'],
   jacket: ['jas'],
 };
@@ -197,6 +200,7 @@ interface ScoreContext {
   avoidIds: Set<string>;
   occasion?: Occasion | null;
   affinity: Map<string, number>;
+  extraPenalty?: (item: ClothingItem) => number;
   random: () => number;
 }
 
@@ -210,8 +214,14 @@ function score(item: ClothingItem, slot: Slot, ctx: ScoreContext, chosen: Clothi
   if (ctx.occasion && !item.occasions?.includes(ctx.occasion)) points += PENALTY.wrongOccasion;
   points += (100 - harmonyScore([...chosen, item]).score) * PENALTY.perHarmonyPoint;
   for (const other of chosen) points += ctx.affinity.get(pairKey(item.id, other.id)) ?? 0;
+  points += ctx.extraPenalty?.(item) ?? 0;
   points += ctx.random() * PENALTY.randomness;
   return points;
+}
+
+interface Ranked {
+  item: ClothingItem;
+  points: number;
 }
 
 /** Beste stuk voor een onderdeel, gegeven wat al gekozen is. */
@@ -220,15 +230,33 @@ function pickForSlot(
   slot: Slot,
   ctx: ScoreContext,
   chosen: ClothingItem[],
-): ClothingItem | undefined {
+): Ranked | undefined {
   const ranked = items
     .filter((item) => SLOT_CATEGORIES[slot].includes(item.category))
     .map((item) => ({ item, points: score(item, slot, ctx, chosen) }))
-    .sort((a, b) => a.points - b.points)
-    .map((entry) => entry.item);
+    .sort((a, b) => a.points - b.points);
   // Harde regel: liefst geen twee felle kleuren; lukt dat niet, dan toch het beste stuk.
   const colors = chosen.flatMap(itemColors);
-  return ranked.find((item) => !colorsClash([...colors, ...itemColors(item)])) ?? ranked[0];
+  return ranked.find(({ item }) => !colorsClash([...colors, ...itemColors(item)])) ?? ranked[0];
+}
+
+/**
+ * Boven- en onderstuk kiezen, of een jurk die allebei vervangt.
+ * Wat al gekozen (vastgezet) is, blijft staan. De jurk wint als hij beter scoort dan
+ * boven- en onderstuk gemiddeld, of als je geen compleet setje hebt.
+ */
+function pickBody(items: ClothingItem[], ctx: ScoreContext, chosen: OutfitPieces): Pick<OutfitPieces, 'top' | 'bottom'> {
+  if (chosen.bottom?.category === 'jurk') return {};
+  const already = outfitItems(chosen);
+  const separates = items.filter((i) => i.category !== 'jurk');
+  const top = chosen.top ? undefined : pickForSlot(separates, 'top', ctx, already);
+  const bottom = chosen.bottom ? undefined : pickForSlot(separates, 'bottom', ctx, top ? [...already, top.item] : already);
+
+  if (!chosen.top && !chosen.bottom) {
+    const dress = pickForSlot(items.filter((i) => i.category === 'jurk'), 'bottom', ctx, already);
+    if (dress && (!top || !bottom || dress.points < (top.points + bottom.points) / 2)) return { bottom: dress.item };
+  }
+  return { ...(top && { top: top.item }), ...(bottom && { bottom: bottom.item }) };
 }
 
 /** De hoofdstukken (zonder accessoires) in vaste volgorde: boven, laag, onder, schoenen, jas. */
@@ -333,7 +361,7 @@ function pickAccessories(
 
 /** Stelt een complete outfit samen voor het opgegeven weer. */
 export function suggestOutfit(options: SuggestOptions): Outfit {
-  const { items, weather, wearLog, date, avoid, occasion, anchor, votes = [], random = Math.random } = options;
+  const { items, weather, wearLog, date, avoid, occasion, anchor, votes = [], extraPenalty, random = Math.random } = options;
   const conditions = weatherConditions(weather);
   const ctx: ScoreContext = {
     target: targetWarmth(weather.feelsLike, weather.windSpeed),
@@ -343,6 +371,7 @@ export function suggestOutfit(options: SuggestOptions): Outfit {
     avoidIds: new Set(outfitItems(avoid).map((item) => item.id)),
     occasion,
     affinity: pairAffinity(votes),
+    extraPenalty,
     random,
   };
 
@@ -357,20 +386,22 @@ export function suggestOutfit(options: SuggestOptions): Outfit {
   if (anchorAccessory) chosen.accessories = [anchorAccessory];
 
   // De jas eerst: die is bij slecht weer het belangrijkst, de rest past zich qua kleur aan.
-  const slots: Slot[] = conditions.needsJacket ? ['jacket', 'top', 'bottom', 'shoes'] : ['top', 'bottom', 'shoes'];
-  for (const slot of slots) {
-    if (chosen[slot]) continue;
-    const item = pickForSlot(items, slot, ctx, outfitItems(chosen));
-    if (item) chosen[slot] = item;
-    else missing.push(SLOT_NAMES[slot]);
-  }
+  const fill = (slot: Slot) => {
+    if (!chosen[slot]) chosen[slot] = pickForSlot(items, slot, ctx, outfitItems(chosen))?.item;
+    if (!chosen[slot]) missing.push(SLOT_NAMES[slot]);
+  };
+  if (conditions.needsJacket) fill('jacket');
+  Object.assign(chosen, pickBody(items, ctx, chosen));
+  if (!chosen.top && chosen.bottom?.category !== 'jurk') missing.push(SLOT_NAMES.top);
+  if (!chosen.bottom) missing.push(SLOT_NAMES.bottom);
+  fill('shoes');
 
   // Laag: een licht shirt onder de trui als het koud is, of als het tussen ochtend en middag flink scheelt.
   const swing = weather.feelsLikeMax - weather.feelsLikeMin;
   if (chosen.top?.category === 'trui' && (weather.feelsLike < LAYER_BELOW || swing >= LAYER_SWING)) {
     const shirts = items.filter((i) => i.category === 'shirt');
     const layer = pickForSlot(shirts, 'top', { ...ctx, target: 2 }, outfitItems(chosen));
-    if (layer) chosen.layer = layer;
+    if (layer) chosen.layer = layer.item;
   }
 
   // Accessoires die het weer vraagt (sjaal, muts, zonnebril, paraplu, …), als je ze hebt.
@@ -411,7 +442,8 @@ const NOUNS: Record<Category, { noun: string; gender: Gender }> = {
   trui: { noun: 'trui', gender: 'de' },
   jas: { noun: 'jas', gender: 'de' },
   broek: { noun: 'broek', gender: 'de' },
-  rokjurk: { noun: 'rok of jurk', gender: 'de' },
+  rok: { noun: 'rok', gender: 'de' },
+  jurk: { noun: 'jurk', gender: 'de' },
   schoenen: { noun: 'schoenen', gender: 'meervoud' },
   accessoire: { noun: 'accessoire', gender: 'het' },
 };
@@ -463,6 +495,9 @@ export function explain(weather: DayWeather, chosen: OutfitPieces): string {
   if (chosen.top) {
     const top = describeItem(chosen.top, [WARMTH_ADJECTIVES[chosen.top.warmth]]);
     reasons.push(chosen.layer ? `${top} met een shirt eronder` : top);
+  }
+  if (chosen.bottom?.category === 'jurk') {
+    reasons.push(describeItem(chosen.bottom, [WARMTH_ADJECTIVES[chosen.bottom.warmth]]));
   }
   if (chosen.jacket) {
     const adjective = rainy && chosen.jacket.waterproof ? 'waterdicht' : WARMTH_ADJECTIVES[chosen.jacket.warmth];

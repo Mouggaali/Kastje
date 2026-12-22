@@ -37,7 +37,7 @@ type SectionKey = Slot | 'layer' | 'accessories';
 const SECTIONS: { key: SectionKey; title: string; empty: string; categories: Category[] }[] = [
   { key: 'top', title: 'Bovenstuk', empty: 'bovenstuk', categories: SLOT_CATEGORIES.top },
   { key: 'layer', title: 'Laag eronder (optioneel)', empty: 'shirt', categories: ['shirt'] },
-  { key: 'bottom', title: 'Onderstuk', empty: 'onderstuk', categories: SLOT_CATEGORIES.bottom },
+  { key: 'bottom', title: 'Onderstuk of jurk', empty: 'onderstuk', categories: SLOT_CATEGORIES.bottom },
   { key: 'shoes', title: 'Schoenen', empty: 'schoenen', categories: SLOT_CATEGORIES.shoes },
   { key: 'jacket', title: 'Jas (optioneel)', empty: 'jas', categories: SLOT_CATEGORIES.jacket },
   { key: 'accessories', title: 'Accessoires (optioneel, meerdere)', empty: 'accessoires', categories: ['accessoire'] },
@@ -75,7 +75,12 @@ export function OutfitBuilder(props: Props) {
         const next = list.includes(itemId) ? list.filter((x) => x !== itemId) : [...list, itemId];
         return { ...current, accessories: next.length > 0 ? next : undefined };
       }
-      return { ...current, [key]: current[key] === itemId ? undefined : itemId };
+      const next = { ...current, [key]: current[key] === itemId ? undefined : itemId };
+      // Een jurk vervangt boven- en onderstuk. (Een trui of vest eroverheen kun je daarna zelf nog kiezen.)
+      if (key === 'bottom' && next.bottom && items.find((i) => i.id === itemId)?.category === 'jurk') {
+        return { ...next, top: undefined, layer: undefined };
+      }
+      return next;
     });
   }
 

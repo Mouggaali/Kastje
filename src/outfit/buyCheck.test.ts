@@ -36,6 +36,13 @@ describe('buyCheck', () => {
     expect(result.examples).toHaveLength(2);
   });
 
+  it('een jurk combineert alleen met schoenen, niet met shirts en broeken', () => {
+    const result = buyCheck({ category: 'jurk', color: 'bordeaux', warmth: 2 }, closet);
+    expect(result.combinations).toBe(2);
+    expect(result.verdict).toBe('koop');
+    expect(result.examples.every((e) => !e.top)).toBe(true);
+  });
+
   it('"Twijfel" als er niets is om mee te combineren', () => {
     const onlyTops = closet.filter((i) => i.category === 'trui' || i.category === 'shirt');
     const result = buyCheck({ category: 'shirt', color: 'groen', warmth: 2 }, onlyTops);

@@ -44,13 +44,25 @@ export function collectData(storage: StorageLike): Record<string, string> {
   return data;
 }
 
-/** Vervangt alle Kastje-gegevens in de opslag door die uit de back-up. */
+/**
+ * Vervangt alle Kastje-gegevens in de opslag door die uit de back-up.
+ * Past dat niet, dan komt alles terug zoals het was.
+ */
 export function applyData(storage: StorageLike, data: Record<string, string>): void {
-  for (const key of kastjeKeys(storage)) {
-    if (!DEVICE_ONLY.includes(key)) storage.removeItem(key);
-  }
-  for (const [key, value] of Object.entries(data)) {
-    if (key.startsWith(PREFIX) && !DEVICE_ONLY.includes(key)) storage.setItem(key, value);
+  const replaceAll = (next: Record<string, string>) => {
+    for (const key of kastjeKeys(storage)) {
+      if (!DEVICE_ONLY.includes(key)) storage.removeItem(key);
+    }
+    for (const [key, value] of Object.entries(next)) {
+      if (key.startsWith(PREFIX) && !DEVICE_ONLY.includes(key)) storage.setItem(key, value);
+    }
+  };
+  const previous = collectData(storage);
+  try {
+    replaceAll(data);
+  } catch {
+    replaceAll(previous);
+    throw new Error('De back-up past niet in de opslag van dit apparaat. Er is niets veranderd aan je kast.');
   }
 }
 

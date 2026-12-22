@@ -1,13 +1,14 @@
 // Alle gedeelde datatypes van de app op één plek.
 
-export type Category = 'shirt' | 'trui' | 'jas' | 'broek' | 'rokjurk' | 'schoenen' | 'accessoire';
+export type Category = 'shirt' | 'trui' | 'jas' | 'broek' | 'rok' | 'jurk' | 'schoenen' | 'accessoire';
 
 export const CATEGORIES: { value: Category; label: string; icon: string }[] = [
   { value: 'shirt', label: 'Shirt', icon: '👕' },
   { value: 'trui', label: 'Trui', icon: '🧶' },
   { value: 'jas', label: 'Jas', icon: '🧥' },
   { value: 'broek', label: 'Broek', icon: '👖' },
-  { value: 'rokjurk', label: 'Rok/jurk', icon: '👗' },
+  { value: 'rok', label: 'Rok', icon: '👗' },
+  { value: 'jurk', label: 'Jurk', icon: '👗' },
   { value: 'schoenen', label: 'Schoenen', icon: '👟' },
   { value: 'accessoire', label: 'Accessoire', icon: '🧣' },
 ];

@@ -26,7 +26,7 @@ function dotBackground(item: ClothingItem): string {
   return second ? `linear-gradient(90deg, ${first} 50%, ${second} 50%)` : first;
 }
 
-/** Kleine letters en zonder accenten, zodat "Bordeaux" ook "bordeaux" en "Rok/jurk" ook "jurk" vindt. */
+/** Kleine letters en zonder accenten, zodat "Bordeaux" ook "bordeaux" en "Café" ook "cafe" vindt. */
 function normalize(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
