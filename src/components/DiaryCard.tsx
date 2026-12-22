@@ -61,7 +61,7 @@ export function DiaryCard({ allItems, activeItems, wearLog, onLogWear, onRemoveL
     <article className="card">
       <div className="card-title-row">
         <h2>Draagdagboek</h2>
-        <span className="muted diary-count">{loggedThisMonth} dagen gelogd</span>
+        <span className="muted diary-count">{loggedThisMonth} {loggedThisMonth === 1 ? 'dag' : 'dagen'} gelogd</span>
       </div>
 
       <div className="diary-nav">

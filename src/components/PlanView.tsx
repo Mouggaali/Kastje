@@ -40,8 +40,7 @@ export function dayLabel(date: string, index: number): string {
 }
 
 function weatherLine(w: DayWeather): string {
-  const { icon, label } = describeWeather(w.weatherCode);
-  return `${icon} ${w.feelsLike}° · ${label.toLowerCase()} · 💧 ${w.rainChance}%`;
+  return `${w.feelsLike}°, ${describeWeather(w.weatherCode).toLowerCase()}, ${w.rainChance}% kans op regen`;
 }
 
 /** Plan je outfits voor de komende week, met het weerbericht erbij. */
@@ -52,7 +51,7 @@ export function PlanView(props: Props) {
 
   const tripButton = (
     <button className="button button--secondary button--small" onClick={() => setTripOpen(true)}>
-      🧳 {trip ? `Reis naar ${trip.place.name.split(',')[0]}` : 'Reis plannen'}
+      {trip ? `Reis naar ${trip.place.name.split(',')[0]}` : 'Reis plannen'}
     </button>
   );
   const tripSheet = tripOpen && (
@@ -123,13 +122,13 @@ export function PlanView(props: Props) {
                   {weatherTips(day)[0] && <p className="plan-tip">{weatherTips(day)[0]}</p>}
                 </div>
                 <button
-                  className={hasPieces ? 'button button--secondary button--small' : 'button button--small'}
+                  className="button button--secondary button--small"
                   onClick={() => setEditing({ day, index })}
                 >
                   {hasPieces ? 'Wijzig' : 'Plan'}
                 </button>
               </div>
-              {hasPieces ? <OutfitCollage pieces={pieces} compact /> : <p className="hint">Nog niets gepland.</p>}
+              {hasPieces ? <OutfitCollage pieces={pieces} compact /> : <div className="closet closet--empty">Nog niets gepland</div>}
               <LaundryNote items={outfitItems(pieces)} />
             </li>
           );

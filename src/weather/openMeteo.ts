@@ -120,15 +120,15 @@ export function getBrowserLocation(): Promise<Place> {
 }
 
 /** Korte omschrijving en icoon bij een WMO-weercode. */
-export function describeWeather(code: number): { label: string; icon: string } {
-  if (code === 0) return { label: 'Zonnig', icon: '☀️' };
-  if (code <= 2) return { label: 'Licht bewolkt', icon: '🌤️' };
-  if (code === 3) return { label: 'Bewolkt', icon: '☁️' };
-  if (code <= 48) return { label: 'Mist', icon: '🌫️' };
-  if (code <= 57) return { label: 'Motregen', icon: '🌦️' };
-  if (code <= 67) return { label: 'Regen', icon: '🌧️' };
-  if (code <= 77) return { label: 'Sneeuw', icon: '🌨️' };
-  if (code <= 82) return { label: 'Buien', icon: '🌦️' };
-  if (code <= 86) return { label: 'Sneeuwbuien', icon: '🌨️' };
-  return { label: 'Onweer', icon: '⛈️' };
+export function describeWeather(code: number): string {
+  if (code === 0) return 'Zonnig';
+  if (code <= 2) return 'Licht bewolkt';
+  if (code === 3) return 'Bewolkt';
+  if (code <= 48) return 'Mist';
+  if (code <= 57) return 'Motregen';
+  if (code <= 67) return 'Regen';
+  if (code <= 77) return 'Sneeuw';
+  if (code <= 82) return 'Buien';
+  if (code <= 86) return 'Sneeuwbuien';
+  return 'Onweer';
 }

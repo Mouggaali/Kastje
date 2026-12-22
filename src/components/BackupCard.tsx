@@ -76,10 +76,10 @@ export function BackupCard({ lastBackup, onBackupMade }: Props) {
       <p className="hint">Laatste back-up: {lastBackup ? formatAgo(lastBackup) : 'nog nooit'}</p>
       <div className="row">
         <button className="button" onClick={makeBackup} disabled={busy !== null}>
-          {busy === 'maken' ? 'Bezig…' : '💾 Back-up maken'}
+          {busy === 'maken' ? 'Bezig…' : 'Back-up maken'}
         </button>
         <label className={busy ? 'button button--ghost button--busy' : 'button button--ghost'}>
-          {busy === 'terugzetten' ? 'Terugzetten…' : '↩️ Back-up terugzetten'}
+          {busy === 'terugzetten' ? 'Terugzetten…' : 'Back-up terugzetten'}
           <input type="file" accept="application/json,.json" onChange={handleRestore} hidden />
         </label>
       </div>

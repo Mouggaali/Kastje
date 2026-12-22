@@ -80,7 +80,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <h2>🧳 {trip ? `Naar ${trip.place.name.split(',')[0]}` : 'Reis plannen'}</h2>
+        <h2>{trip ? `Naar ${trip.place.name.split(',')[0]}` : 'Reis plannen'}</h2>
 
         {!trip && (
           <>
@@ -91,7 +91,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
 
             {place ? (
               <div className="anchor-chip">
-                📍 <strong>{place.name}</strong>
+                <strong>{place.name}</strong>
                 <button className="link-button" onClick={() => setPlace(null)}>
                   wijzig
                 </button>
@@ -115,7 +115,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
                   <ul className="place-list">
                     {results.map((p) => (
                       <li key={`${p.latitude},${p.longitude}`}>
-                        <button onClick={() => setPlace(p)}>📍 {p.name}</button>
+                        <button onClick={() => setPlace(p)}>{p.name}</button>
                       </li>
                     ))}
                   </ul>
@@ -153,7 +153,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
         {trip && result && (
           <>
             <p className="muted">
-              {shortDate(trip.start)} t/m {shortDate(trip.end)} · {trip.days.length} dagen · {result.count} stuks mee
+              {shortDate(trip.start)} t/m {shortDate(trip.end)}: {trip.days.length} dagen, {result.count} stuks mee
             </p>
 
             <div className="field">
@@ -175,7 +175,7 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
                               <span className="item-name">{item.name}</span>
                               <span className="item-meta">
                                 {dates.length === trip.days.length ? 'elke dag' : `${dates.length}× nodig`}
-                                {item.inLaundry && ' · 🧺 nog in de was'}
+                                {item.inLaundry && ', nog in de was'}
                               </span>
                             </span>
                           </label>
@@ -191,12 +191,11 @@ export function TripSheet({ items, occasion, trip, onTripChange, onClose }: Prop
               <span>Per dag</span>
               <ul className="plan-list">
                 {result.days.map(({ weather, outfit }) => {
-                  const { icon, label } = describeWeather(weather.weatherCode);
                   return (
                     <li key={weather.date} className="trip-day">
                       <strong>{weather.date === today ? 'Vandaag' : shortDate(weather.date)}</strong>
                       <span className="muted">
-                        {icon} {weather.feelsLike}° · {label.toLowerCase()} · 💧 {weather.rainChance}%
+                        {weather.feelsLike}°, {describeWeather(weather.weatherCode).toLowerCase()}, {weather.rainChance}% kans op regen
                       </span>
                       <OutfitCollage pieces={outfit} compact />
                     </li>

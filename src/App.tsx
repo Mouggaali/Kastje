@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Icon } from './components/Icon';
 import { InsightsView } from './components/InsightsView';
 import { OutfitsView } from './components/OutfitsView';
 import { PlanView } from './components/PlanView';
@@ -37,12 +38,12 @@ type Tab = 'vandaag' | 'plannen' | 'outfits' | 'kast' | 'inzicht';
 /** Na zoveel dagen zonder back-up krijg je op Vandaag een herinnering. */
 const BACKUP_REMINDER_DAYS = 14;
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'vandaag', label: 'Vandaag', icon: '☀️' },
-  { id: 'plannen', label: 'Plannen', icon: '📅' },
-  { id: 'outfits', label: 'Outfits', icon: '👗' },
-  { id: 'kast', label: 'Kast', icon: '🧥' },
-  { id: 'inzicht', label: 'Inzicht', icon: '📊' },
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'vandaag', label: 'Vandaag' },
+  { id: 'plannen', label: 'Plannen' },
+  { id: 'outfits', label: 'Outfits' },
+  { id: 'kast', label: 'Kast' },
+  { id: 'inzicht', label: 'Inzicht' },
 ];
 
 export default function App() {
@@ -159,7 +160,7 @@ export default function App() {
       <main>
         {saveFailed && (
           <p className="notice notice--error" role="alert">
-            ⚠️ Je laatste wijziging is niet bewaard, waarschijnlijk omdat de opslag van dit apparaat vol is. Maak ruimte
+            Je laatste wijziging is niet bewaard, waarschijnlijk omdat de opslag van dit apparaat vol is. Maak ruimte
             vrij en probeer het opnieuw voordat je Kastje sluit.{' '}
             <button className="link-button" onClick={retryUnsaved}>
               Opnieuw proberen
@@ -246,7 +247,7 @@ export default function App() {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'tab tab--active' : 'tab'} onClick={() => setTab(t.id)}>
-            <span aria-hidden="true">{t.icon}</span>
+            <Icon name={t.id} />
             {t.label}
           </button>
         ))}

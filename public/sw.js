@@ -6,7 +6,7 @@
 // - Scripts, stijlen en iconen: eerst de bewaarde kopie (die veranderen niet; nieuwe versies krijgen een nieuwe naam).
 // - Het weer (Open-Meteo): altijd via het netwerk; de app bewaart zelf de laatste verwachting.
 
-const CACHE = 'kastje-v2';
+const CACHE = 'kastje-v3';
 const SHELL = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 /** Bewaart de pagina en alle scripts/stijlen (in de map assets/) die erin genoemd worden. */

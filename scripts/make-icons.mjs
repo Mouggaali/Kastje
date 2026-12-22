@@ -1,11 +1,11 @@
-// Maakt de app-iconen (PNG) voor Kastje: een kledinghanger op saliegroen.
+// Maakt de app-iconen (PNG) voor Kastje: een kledinghanger in meetlintgeel op flessengroen.
 // Gebruikt alleen wat in Node zit (zlib), geen extra pakketten.
 // Draaien met: node scripts/make-icons.mjs   (de PNG's komen in public/icons/)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const SAGE = [79, 107, 90];
-const CREAM = [245, 242, 236];
+const GREEN = [16, 48, 44];
+const YELLOW = [246, 199, 47];
 
 // ---------- PNG schrijven ----------
 
@@ -118,7 +118,7 @@ function drawIcon(size, { rounded, scale }) {
       const alpha = bg / total;
       const mix = bg ? fg / bg : 0;
       const i = (py * size + px) * 4;
-      for (let c = 0; c < 3; c++) rgba[i + c] = Math.round(SAGE[c] * (1 - mix) + CREAM[c] * mix);
+      for (let c = 0; c < 3; c++) rgba[i + c] = Math.round(GREEN[c] * (1 - mix) + YELLOW[c] * mix);
       rgba[i + 3] = Math.round(alpha * 255);
     }
   }

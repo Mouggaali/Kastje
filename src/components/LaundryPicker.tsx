@@ -10,7 +10,7 @@ interface Props {
 export function LaundryPicker({ items, onChange }: Props) {
   return (
     <div className="laundry-picker" role="group" aria-label="Wat gaat er in de was?">
-      <strong>🧺 Wat gaat er in de was?</strong>
+      <strong>Wat gaat er in de was?</strong>
       <div className="chip-row">
         {items.map((item) => (
           <button

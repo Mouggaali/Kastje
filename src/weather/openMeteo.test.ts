@@ -48,7 +48,7 @@ describe('summarizeDays', () => {
 
 describe('describeWeather', () => {
   it('geeft een Nederlandse omschrijving', () => {
-    expect(describeWeather(0).label).toBe('Zonnig');
-    expect(describeWeather(63).label).toBe('Regen');
+    expect(describeWeather(0)).toBe('Zonnig');
+    expect(describeWeather(63)).toBe('Regen');
   });
 });

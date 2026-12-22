@@ -2,15 +2,15 @@
 
 export type Category = 'shirt' | 'trui' | 'jas' | 'broek' | 'rok' | 'jurk' | 'schoenen' | 'accessoire';
 
-export const CATEGORIES: { value: Category; label: string; icon: string }[] = [
-  { value: 'shirt', label: 'Shirt', icon: '👕' },
-  { value: 'trui', label: 'Trui', icon: '🧶' },
-  { value: 'jas', label: 'Jas', icon: '🧥' },
-  { value: 'broek', label: 'Broek', icon: '👖' },
-  { value: 'rok', label: 'Rok', icon: '👗' },
-  { value: 'jurk', label: 'Jurk', icon: '👗' },
-  { value: 'schoenen', label: 'Schoenen', icon: '👟' },
-  { value: 'accessoire', label: 'Accessoire', icon: '🧣' },
+export const CATEGORIES: { value: Category; label: string }[] = [
+  { value: 'shirt', label: 'Shirt' },
+  { value: 'trui', label: 'Trui' },
+  { value: 'jas', label: 'Jas' },
+  { value: 'broek', label: 'Broek' },
+  { value: 'rok', label: 'Rok' },
+  { value: 'jurk', label: 'Jurk' },
+  { value: 'schoenen', label: 'Schoenen' },
+  { value: 'accessoire', label: 'Accessoire' },
 ];
 
 export function categoryInfo(category: Category) {

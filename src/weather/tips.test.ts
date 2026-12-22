@@ -18,7 +18,7 @@ describe('weatherTips', () => {
 
   it('meldt regen die later op de dag begint', () => {
     const tips = weatherTips(day((h) => ({ rainChance: h >= 15 ? 80 : 10 })));
-    expect(tips).toEqual(['🌧️ Regen vanaf 15:00, neem een paraplu mee.']);
+    expect(tips).toEqual(['Regen vanaf 15:00, neem een paraplu mee.']);
   });
 
   it('geen regentip als het de hele dag al regent', () => {
@@ -27,23 +27,23 @@ describe('weatherTips', () => {
 
   it('adviseert laagjes bij een koude ochtend en warme middag', () => {
     const tips = weatherTips(day((h) => ({ feelsLike: h <= 9 ? 3 : h <= 16 ? 13 : 11 })));
-    expect(tips[0]).toBe('🧥 Koude ochtend (3°), warme middag (13°): draag laagjes die je uit kunt doen.');
+    expect(tips[0]).toBe('Koude ochtend (3°), warme middag (13°): draag laagjes die je uit kunt doen.');
   });
 
   it("waarschuwt als het 's avonds veel kouder wordt", () => {
     const tips = weatherTips(day((h) => ({ feelsLike: h >= 18 ? 4 : 12 })));
-    expect(tips).toContain("🌙 's Avonds wordt het een stuk kouder (4°), neem iets warms mee.");
+    expect(tips).toContain("'s Avonds wordt het een stuk kouder (4°), neem iets warms mee.");
   });
 
   it('meldt harde wind die later opsteekt', () => {
     const tips = weatherTips(day((h) => ({ windSpeed: h >= 17 ? 45 : 15 })));
-    expect(tips).toEqual(['💨 Vanaf 17:00 harde wind (45 km/u).']);
+    expect(tips).toEqual(['Vanaf 17:00 harde wind (45 km/u).']);
   });
 
   it('negeert uren die al voorbij zijn', () => {
     const rainyMorning = day((h) => ({ rainChance: h < 12 ? 0 : h < 15 ? 0 : 80 }));
     expect(weatherTips(rainyMorning, 16)).toEqual([]); // het regent al vanaf het eerste resterende uur
-    expect(weatherTips(rainyMorning, 12)).toEqual(['🌧️ Regen vanaf 15:00, neem een paraplu mee.']);
+    expect(weatherTips(rainyMorning, 12)).toEqual(['Regen vanaf 15:00, neem een paraplu mee.']);
   });
 
   it('werkt ook met oude gegevens zonder uren', () => {

@@ -1,4 +1,4 @@
-# Kastje 🧥
+# Kastje
 
 Je digitale kledingkast. Kastje stelt elke dag een outfit voor die past bij het weer van vandaag en morgen.
 
@@ -71,32 +71,32 @@ Lukt opslaan een keer niet (bijvoorbeeld omdat je apparaat vol is), dan zie je b
 
 Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht**.
 
-- **☀️ Vandaag:** de app haalt het weer op bij [Open-Meteo](https://open-meteo.com) (gratis, zonder account) en toont een outfit als collage van je eigen foto's. Tik op de kaart van morgen om de outfit voor morgen te zien.
+- **Vandaag:** de app haalt het weer op bij [Open-Meteo](https://open-meteo.com) (gratis, zonder account) en hangt een outfit van je eigen foto's aan de stang (zonder foto zie je een tekening in de juiste kleur). Tik op de kaart van morgen om de outfit voor morgen te zien.
   - **Gelegenheid** (Casual, Werk, Sport, Feest): de app kiest stukken die je voor die gelegenheid hebt gelabeld.
   - **Harmoniescore** (0–100): hoe goed de kleuren samengaan, met een korte uitleg zoals "Neutraal met één accent".
-  - **Tik op een foto** om dat stuk vast te zetten (📌). De rest van de outfit wordt eromheen gekozen. Nog eens tikken maakt het weer los.
-  - **👍 / 👎:** combinaties die je goedkeurt komen vaker terug, en afgekeurde minder. 👎 geeft meteen iets anders.
+  - **Tik op een foto** om dat stuk vast te zetten. De rest van de outfit wordt eromheen gekozen. Nog eens tikken maakt het weer los.
+  - **Duim omhoog of omlaag:** combinaties die je goedkeurt komen vaker terug, en afgekeurde minder. Een duim omlaag geeft meteen iets anders.
   - **Andere suggestie** geeft een nieuwe variant.
   - **Dit draag ik vandaag** onthoudt wat je aanhebt; ook na het sluiten van de app zie je die outfit terug. Wat je de afgelopen 3 dagen droeg, komt achteraan in de rij.
-  - **🧺 Wasmand:** heb je gelogd wat je draagt, tik dan aan wat er in de was gaat. Die stukken stelt Kastje niet meer voor.
-  - **♡ Bewaren** zet de outfit bij je outfits. Daarbij kun je meteen nog stukken wisselen.
+  - **Wasmand:** heb je gelogd wat je draagt, tik dan aan wat er in de was gaat. Die stukken stelt Kastje niet meer voor.
+  - **Bewaren** zet de outfit bij je outfits. Daarbij kun je meteen nog stukken wisselen.
   - **Laagjes en accessoires:** bij kou (of een koude ochtend en warme middag) komt er een shirt onder je trui. Sjaal, muts en handschoenen bij kou, zonnebril en pet bij zon, een paraplu bij regen. Geef je accessoires daarvoor de juiste soort in het formulier.
   - **Tips per uur**, zoals "Regen vanaf 15:00, neem een paraplu mee" of "'s Avonds wordt het een stuk kouder".
-  - Heb je voor vandaag of morgen iets gepland, dan zie je eerst die outfit (📅).
-- **📅 Plannen:** de komende 7 dagen met het weerbericht. Tik op **Plan**: Kastje stelt iets voor dat bij het weer van die dag past, en jij past het aan zoals je wilt.
-  - **🧳 Reis plannen:** kies een bestemming en data (tot 16 dagen vooruit). Kastje haalt het weer daar op, maakt per dag een outfit en één **paklijst** om af te vinken. Broeken, schoenen en jassen draag je gewoon vaker, zodat je koffer klein blijft; shirts en jurken wisselen na 2 keer dragen, truien na 4 keer (als je iets vergelijkbaars hebt).
-- **👗 Outfits:** stel zelf outfits samen. Tik per onderdeel (bovenstuk, laag eronder, onderstuk, schoenen, jas, accessoires) op een foto. Bovenaan zie je direct hoe het samen staat, met de harmoniescore.
-- **🧥 Kast:**
+  - Heb je voor vandaag of morgen iets gepland, dan zie je eerst die outfit.
+- **Plannen:** de komende 7 dagen met het weerbericht. Tik op **Plan**: Kastje stelt iets voor dat bij het weer van die dag past, en jij past het aan zoals je wilt.
+  - **Reis plannen:** kies een bestemming en data (tot 16 dagen vooruit). Kastje haalt het weer daar op, maakt per dag een outfit en één **paklijst** om af te vinken. Broeken, schoenen en jassen draag je gewoon vaker, zodat je koffer klein blijft; shirts en jurken wisselen na 2 keer dragen, truien na 4 keer (als je iets vergelijkbaars hebt).
+- **Outfits:** stel zelf outfits samen. Tik per onderdeel (bovenstuk, laag eronder, onderstuk, schoenen, jas, accessoires) op een foto. Bovenaan zie je direct hoe het samen staat, met de harmoniescore.
+- **Kast:** per soort een eigen stang of plank, die je opzij schuift. Met een filter of zoekopdracht zie je alles onder elkaar.
   - **Zoeken** op naam, kleur, patroon, categorie of gelegenheid ("zwart werk", "streep wit").
-  - **🧺 In de was:** dit filter verschijnt zodra er iets in de wasmand zit. Meld stukken los schoon, of tik op **Alles schoon**. In het formulier van een stuk kun je **In de was** ook zelf aan- of uitvinken. Kies je zelf iets dat in de was zit (in een outfit, planning of reis), dan zie je daar een melding van.
-  - **✂️ Bijsnijden:** sleep, zoom en draai je foto tot het kledingstuk mooi in het vierkant past. Daarna wordt de kleur opnieuw herkend; zonder vloer eromheen is dat nauwkeuriger.
+  - **In de was:** dit filter verschijnt zodra er iets in de wasmand zit. Meld stukken los schoon, of tik op **Alles schoon**. In het formulier van een stuk kun je **In de was** ook zelf aan- of uitvinken. Kies je zelf iets dat in de was zit (in een outfit, planning of reis), dan zie je daar een melding van.
+  - **Bijsnijden:** sleep, zoom en draai je foto tot het kledingstuk mooi in het vierkant past. Daarna wordt de kleur opnieuw herkend; zonder vloer eromheen is dat nauwkeuriger.
   - **Patroon en tweede kleur:** geef aan of iets effen, gestreept, geruit, gestippeld of geprint is. Ziet Kastje een tweede kleur in de foto (bijvoorbeeld wit bij een navy-wit gestreept shirt), dan stelt hij die voor. De harmoniescore houdt er rekening mee: één druk patroon is prima, twee botsen.
-  - **📷 Foto maken** opent de camera. Leg het kledingstuk op een rustige ondergrond, midden in beeld. Kastje verkleint de foto, herkent de kleur en opent het formulier. Vul daarna de naam, categorie, warmte (1–5), waterdicht, gelegenheden en eventueel de prijs in.
-  - **🖼️ Meerdere foto's:** kies een hele reeks foto's tegelijk en loop ze één voor één door ("Foto 2 van 5"), met de kleur al herkend.
-  - **🛍️ Koop-check:** twijfel je in de winkel? Maak een foto. Kastje zegt **Koop het**, **Twijfel** of **Sla over**: heb je al iets vergelijkbaars, en in hoeveel goede outfits past het?
-  - Tik op een stuk om het te bewerken, te archiveren, of **✨ een outfit rond dit stuk** te maken.
+  - **Foto maken** opent de camera. Leg het kledingstuk op een rustige ondergrond, midden in beeld. Kastje verkleint de foto, herkent de kleur en opent het formulier. Vul daarna de naam, categorie, warmte (1–5), waterdicht, gelegenheden en eventueel de prijs in.
+  - **Meerdere foto's:** kies een hele reeks foto's tegelijk en loop ze één voor één door ("Foto 2 van 5"), met de kleur al herkend.
+  - **Koop-check:** twijfel je in de winkel? Maak een foto. Kastje zegt **Koop het**, **Twijfel** of **Sla over**: heb je al iets vergelijkbaars, en in hoeveel goede outfits past het?
+  - Tik op een stuk om het te bewerken, te archiveren, of **een outfit rond dit stuk** te maken.
   - Verwijderd of gearchiveerd per ongeluk? Tik binnen 6 seconden op **Ongedaan maken** in de melding onderin.
-- **📊 Inzicht:** bovenaan het **draagdagboek**: een kalender met wat je elke dag droeg. Tik op een dag om hem te bekijken, of om een vergeten dag toe te voegen, te wijzigen of te wissen. Daaronder: hoeveel van je kast je echt draagt, je meest gedragen stukken, **slapers** (30+ dagen niet gedragen), je kleurverdeling, de prijs per keer dragen, gearchiveerde stukken die je kunt terugzetten, en je **back-up**.
+- **Inzicht:** bovenaan het **draagdagboek**: een kalender met wat je elke dag droeg. Tik op een dag om hem te bekijken, of om een vergeten dag toe te voegen, te wijzigen of te wissen. Daaronder: hoeveel van je kast je echt draagt, je meest gedragen stukken, **slapers** (30+ dagen niet gedragen), je kleurverdeling, de prijs per keer dragen, gearchiveerde stukken die je kunt terugzetten, en je **back-up**.
 
 De kleurherkenning gebeurt op je eigen apparaat: Kastje kijkt naar de meest voorkomende kleur in het midden van de foto. Er gaat geen foto naar een externe dienst.
 
@@ -123,14 +123,14 @@ Je vindt ze in `src/outfit/outfitLogic.ts`. Bovenaan dat bestand staan de instel
   - onlangs gedragen
   - niet gelabeld voor de gekozen gelegenheid
   - een lage kleurharmonie
-  - een combinatie die je eerder met 👎 afkeurde
+  - een combinatie die je eerder afkeurde
 
   Een stuk dat bij het weer past, wint daarbij van een stuk dat je minder recent droeg.
 - De harmonieregels staan in `src/outfit/harmony.ts`, de koop-check in `buyCheck.ts` en de statistieken in `stats.ts`.
 
 ### Geïnspireerd door
 
-Kastje leent ideeën van Nouva, Wardrowbe, Acloset en GetWardrobe: de harmoniescore, een outfit rond één stuk, de gelegenheid, 👍/👎, de weekplanner, statistieken en opruimen, de koop-check en snel veel foto's toevoegen.
+Kastje leent ideeën van Nouva, Wardrowbe, Acloset en GetWardrobe: de harmoniescore, een outfit rond één stuk, de gelegenheid, de duimpjes, de weekplanner, statistieken en opruimen, de koop-check en snel veel foto's toevoegen.
 
 Bewust níét overgenomen, omdat daarvoor een AI-dienst of server nodig is en je gegevens dan je apparaat verlaten:
 - automatisch de categorie herkennen
@@ -141,7 +141,7 @@ Bewust níét overgenomen, omdat daarvoor een AI-dienst of server nodig is en je
 
 ## Privacy
 
-Alles blijft op je eigen apparaat. Kleding, outfits, planning, reizen, 👍/👎 en draaggeschiedenis staan in `localStorage`, foto's in `IndexedDB`. Alleen je (afgeronde) locatie, de plaatsnaam die je zoekt of je reisbestemming gaat naar Open-Meteo, om het weer op te halen. Er zijn geen accounts en er worden geen gegevens verzameld. Ook als de app op GitHub Pages staat, host GitHub alleen de app; jouw kleding komt daar nooit.
+Alles blijft op je eigen apparaat. Kleding, outfits, planning, reizen, duimpjes en draaggeschiedenis staan in `localStorage`, foto's in `IndexedDB`. Alleen je (afgeronde) locatie, de plaatsnaam die je zoekt of je reisbestemming gaat naar Open-Meteo, om het weer op te halen. Er zijn geen accounts en er worden geen gegevens verzameld. Ook als de app op GitHub Pages staat, host GitHub alleen de app; jouw kleding komt daar nooit.
 
 ## Mappen
 

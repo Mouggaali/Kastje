@@ -1,9 +1,9 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { getPhoto } from '../data/photos';
-import { colorInfo } from '../outfit/colors';
-import { categoryInfo, type ClothingItem } from '../types';
+import type { ClothingItem } from '../types';
+import { Garment } from './Garment';
 
-/** Toont de foto van een kledingstuk, of een gekleurd vlak met icoon als er geen foto is. */
+/** Toont de foto van een kledingstuk, of een tekening in de juiste kleur als er geen foto is. */
 export function ItemPhoto({ item, small = false }: { item: ClothingItem; small?: boolean }) {
   // Elke versie van de foto heeft een eigen sleutel; zo tonen we nooit een oude foto bij een nieuw stuk.
   const key = `${item.id}:${item.updatedAt}`;
@@ -31,12 +31,8 @@ export function ItemPhoto({ item, small = false }: { item: ClothingItem; small?:
   if (url) return <img className={className} src={url} alt={item.name} />;
 
   return (
-    <div
-      className={`${className} item-photo--placeholder`}
-      style={{ '--swatch': colorInfo(item.color).hex } as CSSProperties}
-      aria-hidden="true"
-    >
-      <span>{categoryInfo(item.category).icon}</span>
+    <div className={className} aria-hidden="true">
+      <Garment item={item} />
     </div>
   );
 }

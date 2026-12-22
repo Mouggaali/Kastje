@@ -42,7 +42,7 @@ export function OutfitsView({ items, outfits, wearLog, onOutfitsChange, onDelete
 
       {outfits.length === 0 && (
         <p className="empty">
-          Nog geen outfits. Stel er zelf een samen met je foto's, of tik op ♡ Bewaren bij een suggestie op Vandaag.
+          Nog geen outfits. Stel er zelf een samen met je foto's, of tik op Bewaren bij een suggestie op Vandaag.
         </p>
       )}
 
@@ -52,7 +52,7 @@ export function OutfitsView({ items, outfits, wearLog, onOutfitsChange, onDelete
         const missing = missingFromSaved(outfit, items);
         const worn = ids.length > 0 && loggedToday === ids.join();
         return (
-          <article key={outfit.id} className="card outfit-card">
+          <article key={outfit.id} className="card">
             <div className="card-title-row">
               <h2>{outfit.name}</h2>
             </div>

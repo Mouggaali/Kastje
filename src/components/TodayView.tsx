@@ -20,6 +20,7 @@ import {
   type WearLogEntry,
 } from '../types';
 import type { WeatherState } from '../weather/useWeather';
+import { describeWeather } from '../weather/openMeteo';
 import { weatherTips } from '../weather/tips';
 import { LocationPicker } from './LocationPicker';
 import { OutfitBuilder } from './OutfitBuilder';
@@ -205,10 +206,10 @@ export function TodayView(props: Props) {
   return (
     <section className="view">
       <div className="view-header">
-        <h1>{DAY_LABELS[day]}</h1>
+        <h1 className={weather.status === 'ready' ? 'visually-hidden' : undefined}>{DAY_LABELS[day]}</h1>
         {weather.place && !showPicker && (
           <button className="place-button" onClick={() => setPickerOpen(true)}>
-            📍 {weather.place.name} <span className="link">wijzig</span>
+            Het weer in <span className="link">{weather.place.name}</span>
           </button>
         )}
       </div>
@@ -241,7 +242,7 @@ export function TodayView(props: Props) {
 
       {weather.status === 'ready' && weather.offline && weather.fetchedAt && (
         <p className="notice">
-          📴 Je bent offline. Dit is het weer van{' '}
+          Je bent offline. Dit is het weer van{' '}
           {new Date(weather.fetchedAt).toLocaleString('nl-NL', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}.{' '}
           <button className="link-button" onClick={weather.retry}>
             Opnieuw proberen
@@ -262,6 +263,10 @@ export function TodayView(props: Props) {
               />
             ))}
           </div>
+          <p className="weather-line">
+            {describeWeather(days[day].weatherCode)}, voelt als {days[day].feelsLikeMin}° tot {days[day].feelsLikeMax}°.{' '}
+            {days[day].rainChance}% kans op regen, wind tot {days[day].windSpeed} km/u.
+          </p>
 
           <div className="chip-row occasion-row" role="group" aria-label="Gelegenheid">
             <button
@@ -283,7 +288,7 @@ export function TodayView(props: Props) {
 
           {anchor && (
             <div className="anchor-chip">
-              📌 Rond: <strong>{anchor.name}</strong>
+              Rond: <strong>{anchor.name}</strong>
               <button className="link-button" onClick={() => onAnchorChange(null)}>
                 losmaken
               </button>
@@ -316,7 +321,7 @@ export function TodayView(props: Props) {
 
       {backupDue && (
         <p className="notice">
-          💾 Je kast staat alleen op dit apparaat. Maak af en toe een back-up, dan raak je niets kwijt.{' '}
+          Je kast staat alleen op dit apparaat. Maak af en toe een back-up, dan raak je niets kwijt.{' '}
           <button className="link-button" onClick={onOpenInsights}>
             Back-up maken
           </button>

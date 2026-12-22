@@ -138,7 +138,7 @@ export function OutfitBuilder(props: Props) {
                     >
                       <ItemPhoto item={item} />
                       <span className="strip-name">
-                        {item.inLaundry && '🧺 '}
+                        {item.inLaundry && ''}
                         {item.name}
                       </span>
                     </button>

@@ -94,7 +94,7 @@ export function PhotoEditor({ photo, onDone, onCancel }: Props) {
   return (
     <div className="sheet-backdrop sheet-backdrop--top" onClick={onCancel}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <h2>✂️ Bijsnijden</h2>
+        <h2>Bijsnijden</h2>
         <p className="muted">Sleep de foto zodat het kledingstuk in het vierkant past.</p>
 
         <div className="crop-frame">
@@ -130,7 +130,7 @@ export function PhotoEditor({ photo, onDone, onCancel }: Props) {
             />
           </label>
           <button type="button" className="button button--secondary" onClick={rotate} disabled={!image}>
-            ↻ Draaien
+            Draaien
           </button>
         </div>
         {error && image && <p className="error">{error}</p>}

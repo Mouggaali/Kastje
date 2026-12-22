@@ -53,20 +53,11 @@ export function InsightsView(props: Props) {
         <h1>Inzicht</h1>
       </div>
 
-      <div className="stat-row">
-        <div className="stat">
-          <strong>{active.length}</strong>
-          <span>stuks in je kast</span>
-        </div>
-        <div className="stat">
-          <strong>{active.length ? Math.round((wornLast30.size / active.length) * 100) : 0}%</strong>
-          <span>gedragen in 30 dagen</span>
-        </div>
-        <div className="stat">
-          <strong>{wearLog.length}</strong>
-          <span>dagen gelogd</span>
-        </div>
-      </div>
+      <p className="summary">
+        Je hebt {active.length} {active.length === 1 ? 'stuk' : 'stuks'} in je kast. Daarvan droeg je er{' '}
+        {wornLast30.size} in de afgelopen 30 dagen
+        {active.length > 0 && ` (${Math.round((wornLast30.size / active.length) * 100)}%)`}.
+      </p>
 
       <DiaryCard
         allItems={items}
@@ -101,7 +92,7 @@ export function InsightsView(props: Props) {
       )}
 
       <article className="card">
-        <h2>Slapers 💤</h2>
+        <h2>Slapers</h2>
         <p className="muted">
           Al {SLEEPER_DAYS}+ dagen (of nog nooit) gedragen. Geef ze een kans, of ruim ze op.
           {wornOnce === 0 && ' Zolang je nog niets hebt gelogd, telt alles als slaper.'}
@@ -119,7 +110,7 @@ export function InsightsView(props: Props) {
                 </span>
                 <span className="rank-actions">
                   <button className="button button--secondary button--small" onClick={() => onBuildAround(item)}>
-                    ✨ Draag dit
+                    Draag dit
                   </button>
                   <button className="button button--ghost button--small" onClick={() => setArchived(item, true)}>
                     Archiveren
@@ -166,7 +157,7 @@ export function InsightsView(props: Props) {
                 <span className="rank-text">
                   <span className="item-name">{item.name}</span>
                   <span className="item-meta">
-                    {euro(price)} · {count}× gedragen
+                    {euro(price)}, {count}× gedragen
                   </span>
                 </span>
                 <strong className="rank-value">{euro(perWear)}</strong>

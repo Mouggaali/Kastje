@@ -195,7 +195,7 @@ export function ItemForm(props: Props) {
 
         {onBuildAround && (
           <button type="button" className="button button--secondary" onClick={onBuildAround}>
-            ✨ Outfit rond dit stuk
+            Outfit rond dit stuk
           </button>
         )}
 
@@ -209,16 +209,16 @@ export function ItemForm(props: Props) {
           {!hasAnyPhoto && <div className="photo-preview photo-preview--empty">Nog geen foto</div>}
           <div className="photo-actions">
             <label className="button button--secondary">
-              📷 {hasAnyPhoto ? 'Opnieuw' : 'Foto maken'}
+              {hasAnyPhoto ? 'Opnieuw' : 'Foto maken'}
               <input type="file" accept="image/*" capture="environment" onChange={handleFile} hidden />
             </label>
             <label className="button button--ghost">
-              🖼️ Uit galerij
+              Uit galerij
               <input type="file" accept="image/*" onChange={handleFile} hidden />
             </label>
             {hasAnyPhoto && (
               <button type="button" className="button button--ghost" onClick={openCrop}>
-                ✂️ Bijsnijden
+                Bijsnijden
               </button>
             )}
             {hasAnyPhoto && (
@@ -243,7 +243,7 @@ export function ItemForm(props: Props) {
           <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
             {CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.icon} {c.label}
+                {c.label}
               </option>
             ))}
           </select>
@@ -364,7 +364,7 @@ export function ItemForm(props: Props) {
         {item && (
           <label className="check">
             <input type="checkbox" checked={inLaundry} onChange={(e) => setInLaundry(e.target.checked)} />
-            <span>🧺 In de was</span>
+            <span>In de was</span>
           </label>
         )}
 

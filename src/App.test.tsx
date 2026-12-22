@@ -139,7 +139,7 @@ describe('Vandaag', () => {
     render(<App />);
     expect(await screen.findByText('Outfit voor vandaag')).toBeTruthy();
     expect(screen.getByText(/Het is 6 °C en droog/)).toBeTruthy();
-    expect(document.querySelector('.badge--harmony')?.textContent).toMatch(/^\d+ · /);
+    expect(document.querySelector('.harmony')?.textContent).toMatch(/Kleurharmonie \d+ van 100/);
   });
 
   it('👎 onthoudt de stem en laat meteen een andere trui zien', async () => {

@@ -52,7 +52,7 @@ export function BuyCheckSheet({ items, onClose, onAddToWardrobe }: Props) {
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
-        <h2>🛍️ Koop-check</h2>
+        <h2>Koop-check</h2>
         <p className="muted">
           Twijfel je in de winkel? Maak een foto. Ik kijk of je al iets vergelijkbaars hebt en met hoeveel van je kleren
           het combineert.
@@ -66,11 +66,11 @@ export function BuyCheckSheet({ items, onClose, onAddToWardrobe }: Props) {
           )}
           <div className="photo-actions">
             <label className={busy ? 'button button--busy' : 'button'}>
-              {busy ? 'Bezig…' : `📷 ${photo ? 'Opnieuw' : 'Foto maken'}`}
+              {busy ? 'Bezig…' : `${photo ? 'Opnieuw' : 'Foto maken'}`}
               <input type="file" accept="image/*" capture="environment" onChange={handleFile} hidden />
             </label>
             <label className="button button--ghost">
-              🖼️ Uit galerij
+              Uit galerij
               <input type="file" accept="image/*" onChange={handleFile} hidden />
             </label>
           </div>
@@ -84,7 +84,7 @@ export function BuyCheckSheet({ items, onClose, onAddToWardrobe }: Props) {
               <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
                 {CATEGORIES.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.icon} {c.label}
+                    {c.label}
                   </option>
                 ))}
               </select>

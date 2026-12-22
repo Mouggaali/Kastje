@@ -25,11 +25,8 @@ interface Props {
   onBuildAround: (item: ClothingItem) => void;
 }
 
-/** Kleurstip: bij twee kleuren een stip met twee helften. */
-function dotBackground(item: ClothingItem): string {
-  const [first, second] = itemColors(item).map((c) => colorInfo(c).hex);
-  return second ? `linear-gradient(90deg, ${first} 50%, ${second} 50%)` : first;
-}
+/** Deze soorten staan op een plank; de rest hangt aan de stang. */
+const ON_SHELF: Category[] = ['schoenen', 'accessoire'];
 
 /** Kleine letters en zonder accenten, zodat "Bordeaux" ook "bordeaux" en "Café" ook "cafe" vindt. */
 function normalize(text: string): string {
@@ -121,9 +118,17 @@ export function WardrobeView(props: Props) {
     .filter((i) => words.every((word) => searchText(i).includes(word)))
     .sort(
       (a, b) =>
-        CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) ||
-        a.name.localeCompare(b.name, 'nl'),
+        CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.name.localeCompare(b.name, 'nl'),
     );
+
+  // Zonder filter of zoekopdracht: per soort een eigen stang of plank, die je opzij schuift.
+  // Anders is alles tegelijk te zien.
+  const showRacks = filter === 'alle' && words.length === 0;
+  const groups = CATEGORIES.map(({ value, label }) => ({
+    category: value,
+    label,
+    entries: visible.filter((i) => i.category === value),
+  })).filter((group) => group.entries.length > 0);
 
   async function saveItem(saved: ClothingItem, photo: PhotoChange) {
     if (photo.kind === 'new') await savePhoto(saved.id, photo.blob);
@@ -150,7 +155,7 @@ export function WardrobeView(props: Props) {
       <div className="view-header">
         <h1>Mijn kast</h1>
         <label className={processing ? 'button button--busy' : 'button'}>
-          {processing ? 'Foto verwerken…' : '📷 Foto maken'}
+          {processing ? 'Foto verwerken…' : 'Foto maken'}
           <input
             type="file"
             accept="image/*"
@@ -167,11 +172,11 @@ export function WardrobeView(props: Props) {
           + Zonder foto
         </button>
         <label className="button button--ghost button--small">
-          🖼️ Meerdere foto's
+          Meerdere foto's
           <input type="file" accept="image/*" multiple onChange={handleManyPhotos} disabled={processing} hidden />
         </label>
         <button className="button button--ghost button--small" onClick={() => setBuyCheckOpen(true)}>
-          🛍️ Koop-check
+          Koop-check
         </button>
       </div>
       {photoError && <p className="error">{photoError}</p>}
@@ -197,7 +202,7 @@ export function WardrobeView(props: Props) {
         </button>
         {(laundry.length > 0 || filter === 'was') && (
           <button className={filter === 'was' ? 'chip chip--active' : 'chip'} onClick={() => setFilter('was')}>
-            🧺 In de was <span className="chip-count">{laundry.length}</span>
+            In de was <span className="chip-count">{laundry.length}</span>
           </button>
         )}
         {CATEGORIES.map((c) => (
@@ -214,7 +219,7 @@ export function WardrobeView(props: Props) {
       {filter === 'was' && laundry.length > 0 && (
         <div className="action-row laundry-actions">
           <button className="button" onClick={onAllClean}>
-            ✨ Alles schoon
+            Alles schoon
           </button>
         </div>
       )}
@@ -230,36 +235,40 @@ export function WardrobeView(props: Props) {
                 : 'Niets in deze categorie.'}
         </p>
       ) : (
-        <ul className="item-grid">
-          {visible.map((item) => {
-            return (
-              <li key={item.id} className={filter === 'was' ? 'laundry-item' : undefined}>
-                <button className="item-card" onClick={() => setEditing({ item })}>
-                  <ItemPhoto item={item} />
-                  <span className="item-name">{item.name}</span>
-                  <span className="item-meta">
-                    <span className="color-dot" style={{ background: dotBackground(item) }} />
-                    {itemColors(item)
-                      .map((c, i) => (i === 0 ? colorInfo(c).label : colorInfo(c).label.toLowerCase()))
-                      .join('/')}
-                    {item.pattern && item.pattern !== 'effen' && `, ${item.pattern}`} · warmte {item.warmth}
-                    {item.waterproof && ' · 💧'}
-                    {item.inLaundry && filter !== 'was' && ' · 🧺'}
-                  </span>
-                </button>
-                {filter === 'was' && (
-                  <button
-                    className="button button--secondary button--small"
-                    onClick={() => onLaundryChange(item, false)}
-                    aria-label={`${item.name} is schoon`}
-                  >
-                    ✓ Schoon
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        groups.map(({ category, label, entries }) => (
+          <section key={category} className={ON_SHELF.includes(category) ? 'rack rack--shelf' : 'rack'}>
+            {showRacks && <h2>{label}</h2>}
+            <ul className={showRacks ? 'rack-items' : 'rack-items rack-items--all'}>
+              {entries.map((item) => {
+                return (
+                  <li key={item.id} className={filter === 'was' ? 'laundry-item' : undefined}>
+                    <button className="item-card" onClick={() => setEditing({ item })}>
+                      <ItemPhoto item={item} />
+                      <span className="item-name">{item.name}</span>
+                      <span className="item-meta">
+                        {itemColors(item)
+                          .map((c, i) => (i === 0 ? colorInfo(c).label : colorInfo(c).label.toLowerCase()))
+                          .join('/')}
+                        {item.pattern && item.pattern !== 'effen' && `, ${item.pattern}`}
+                        {item.waterproof && ', waterdicht'}
+                        {item.inLaundry && filter !== 'was' && ', in de was'}
+                      </span>
+                    </button>
+                    {filter === 'was' && (
+                      <button
+                        className="button button--secondary button--small"
+                        onClick={() => onLaundryChange(item, false)}
+                        aria-label={`${item.name} is schoon`}
+                      >
+                        ✓ Schoon
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
       )}
 
       {editing && (

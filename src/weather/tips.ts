@@ -30,7 +30,7 @@ export function weatherTips(day: DayWeather, fromHour = 0): string[] {
   // 1. Eerst droog, later regen.
   const firstRain = hours.findIndex((h) => h.rainChance >= RAIN_LIKELY);
   if (firstRain > 0 && hours.slice(0, firstRain).every((h) => h.rainChance < RAIN_UNLIKELY)) {
-    tips.push(`🌧️ Regen vanaf ${time(hours[firstRain])}, neem een paraplu mee.`);
+    tips.push(`Regen vanaf ${time(hours[firstRain])}, neem een paraplu mee.`);
   }
 
   // 2. Koude ochtend, warme middag: laagjes.
@@ -38,7 +38,7 @@ export function weatherTips(day: DayWeather, fromHour = 0): string[] {
   const warmest = hours.reduce((a, b) => (b.feelsLike > a.feelsLike ? b : a));
   if (warmest.feelsLike - coldest.feelsLike >= SWING_DEGREES && coldest.hour < warmest.hour) {
     tips.push(
-      `🧥 Koude ochtend (${coldest.feelsLike}°), warme middag (${warmest.feelsLike}°): draag laagjes die je uit kunt doen.`,
+      `Koude ochtend (${coldest.feelsLike}°), warme middag (${warmest.feelsLike}°): draag laagjes die je uit kunt doen.`,
     );
   }
 
@@ -49,14 +49,14 @@ export function weatherTips(day: DayWeather, fromHour = 0): string[] {
     const warmAfternoon = Math.max(...afternoon.map((h) => h.feelsLike));
     const coldEvening = Math.min(...evening.map((h) => h.feelsLike));
     if (warmAfternoon - coldEvening >= EVENING_DROP) {
-      tips.push(`🌙 's Avonds wordt het een stuk kouder (${coldEvening}°), neem iets warms mee.`);
+      tips.push(`'s Avonds wordt het een stuk kouder (${coldEvening}°), neem iets warms mee.`);
     }
   }
 
   // 4. Later op de dag harde wind.
   const firstWind = hours.findIndex((h) => h.windSpeed >= STRONG_WIND);
   if (firstWind > 0 && hours.slice(0, firstWind).every((h) => h.windSpeed < CALM_WIND)) {
-    tips.push(`💨 Vanaf ${time(hours[firstWind])} harde wind (${hours[firstWind].windSpeed} km/u).`);
+    tips.push(`Vanaf ${time(hours[firstWind])} harde wind (${hours[firstWind].windSpeed} km/u).`);
   }
 
   return tips.slice(0, 3);

@@ -1,42 +1,41 @@
 /* ==========================================================
-   Kastje – rustige, warme stijl. Eerst voor de telefoon gemaakt.
-   Alle kleuren staan als variabelen bovenaan; donker volgt je telefoon.
+   Kastje: de app ziet eruit als de kast zelf.
+   Kleding hangt aan een stang (.closet, .rack), schoenen staan op de vloer of een plank.
+   Geen kaders om alles heen: de achterwand is de achtergrond, en geel (meetlint) is voor
+   wat je kiest of doet. Alle kleuren staan hier; donker volgt je telefoon.
    ========================================================== */
 
 :root {
-  --bg: #f5f2ec;
-  --surface: #fffdf9;
-  --surface-2: #efebe3;
-  --ink: #2a2723;
-  --ink-soft: #6f6a62;
-  --line: #e4ded3;
-  --accent: #4f6b5a; /* saliegroen */
-  --accent-ink: #ffffff;
-  --accent-soft: #e3ebe5;
-  --danger: #a33a32;
-  --danger-soft: #f6e4e1;
-  --radius: 16px;
-  --radius-small: 10px;
-  --shadow: 0 1px 2px rgb(42 39 35 / 0.05), 0 4px 16px rgb(42 39 35 / 0.05);
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
+  --bg: #d3e2e6;        /* achterwand */
+  --surface: #ffffff;   /* laden en invoervelden */
+  --surface-2: #bfd3d8; /* knoppen op de tweede plaats */
+  --ink: #10302c;       /* flessengroen: tekst en stang */
+  --ink-soft: #3f5b58;
+  --line: #a3bdc3;
+  --tape: #f6c72f;      /* meetlint */
+  --tape-ink: #10302c;
+  --plinth: #10302c;    /* tabbalk */
+  --plinth-ink: #c4d8d6;
+  --danger: #9c2418;
+  --danger-soft: #f3cfc8;
+  --radius: 6px;
+  --font: 'Familjen Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --hanger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 17v-4a5 5 0 1 0-5-5M30 17 5 31h50z'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1917;
-    --surface: #242220;
-    --surface-2: #2e2b28;
-    --ink: #eeeae3;
-    --ink-soft: #a7a198;
-    --line: #38352f;
-    --accent: #8fb49c;
-    --accent-ink: #15201a;
-    --accent-soft: #2b3a30;
-    --danger: #e48b82;
-    --danger-soft: #3d2623;
-    --shadow: none;
+    --bg: #12302d;
+    --surface: #1c423d;
+    --surface-2: #2a544e;
+    --ink: #e8f1ee;
+    --ink-soft: #a9c4be;
+    --line: #3d675f;
+    --plinth: #0b211f;
+    --plinth-ink: #a9c4be;
+    --danger: #ffb3a5;
+    --danger-soft: #5c2c26;
     color-scheme: dark;
   }
 }
@@ -50,588 +49,468 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
 main {
-  max-width: 680px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+  padding: 16px 20px calc(104px + env(safe-area-inset-bottom));
 }
 
-h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-h1 { font-size: 30px; }
-h2 { font-size: 20px; }
+h1, h2, h3 { font-weight: 700; margin: 0; line-height: 1.1; }
+h1 { font-size: 36px; letter-spacing: -0.03em; }
+h2 { font-size: 23px; letter-spacing: -0.015em; }
+h3 { font-size: 17px; }
 
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.6; }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 input:not([type='radio'], [type='checkbox'], [type='file']), select {
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
-.muted { color: var(--ink-soft); margin: 8px 0; }
-.error { color: var(--danger); margin: 0; }
-.notice.notice--error { background: var(--danger-soft); }
-.empty { color: var(--ink-soft); text-align: center; padding: 48px 16px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.muted { color: var(--ink-soft); margin: 6px 0; }
+.error { color: var(--danger); margin: 0; font-weight: 600; }
+.empty { color: var(--ink-soft); padding: 40px 0; max-width: 36ch; }
+.hint { color: var(--ink-soft); font-size: 15px; }
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Knoppen ---------- */
 
 .button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: transform 0.1s ease, filter 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 10px 16px;
+  border: 0; border-radius: var(--radius);
+  background: var(--tape); color: var(--tape-ink);
+  font-weight: 700; white-space: nowrap;
 }
-.button:active:not(:disabled) { transform: scale(0.97); }
-.button--secondary { background: var(--accent-soft); color: var(--ink); }
-.button--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.button--danger { background: var(--danger-soft); color: var(--danger); }
+.button:active:not(:disabled) { filter: brightness(0.92); }
+.button--secondary { background: var(--surface-2); color: var(--ink); }
+.button--ghost { background: transparent; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.button--danger { background: transparent; color: var(--danger); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.button--small { min-height: 40px; padding: 6px 12px; font-size: 16px; }
+.button--busy { opacity: 0.7; pointer-events: none; }
+label.button { cursor: pointer; }
 
 .link-button {
   border: 0; padding: 0; background: none;
-  color: var(--accent); font-weight: 600; text-decoration: underline;
+  color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
 }
 
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
-.row .button { flex: 1 1 auto; }
 .spacer { flex: 1; }
 
-/* ---------- Kopregel per scherm ---------- */
+/* ---------- Kop per scherm ---------- */
 
 .view-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 8px 0 16px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px 12px; margin: 8px 0 14px;
 }
+.place-button { border: 0; background: none; padding: 6px 0; color: var(--ink-soft); }
+.link { text-decoration: underline; text-underline-offset: 3px; }
 
-.place-button {
-  border: 0; background: none; padding: 4px 0;
-  color: var(--ink-soft); font-size: 14px; text-align: right;
-}
-.link { text-decoration: underline; }
-
-/* ---------- Kaarten ---------- */
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px;
-  margin: 16px 0;
-}
+/* Een blok op de pagina: alleen ruimte en een kop, geen kader. */
+.card { margin: 36px 0; }
 .card h2 { margin-bottom: 8px; }
+.card-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.card-title-row h2 { margin: 0; }
 
 .notice {
+  background: var(--surface-2); border-radius: var(--radius);
+  padding: 10px 14px; font-size: 16px; margin: 12px 0;
+}
+.notice.notice--error { background: var(--danger-soft); }
+.badge { font-size: 15px; color: var(--ink-soft); }
+
+/* ---------- Vandaag: dag en weer ---------- */
+
+.weather-row { display: flex; align-items: baseline; gap: 20px; }
+.day {
+  border: 0; background: none; padding: 4px 0; min-height: 44px;
+  font-size: clamp(25px, 7.6vw, 34px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap;
+  color: var(--ink-soft); opacity: 0.7;
+}
+.day--selected { color: var(--ink); opacity: 1; }
+.day-temp { font-weight: 400; }
+.weather-line { margin: 2px 0 0; max-width: 46ch; }
+
+/* ---------- Keuzes op een rij (gelegenheid, filters, patroon) ---------- */
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.occasion-row { margin: 14px 0 0 -10px; }
+.chips {
+  display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -20px 8px; padding: 3px 20px 3px 10px;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 6px 10px;
+  border: 0; border-radius: var(--radius); background: none; font-weight: 500;
+}
+.chip--active { background: var(--tape); color: var(--tape-ink); font-weight: 700; }
+.chip-count { opacity: 0.7; font-weight: 400; margin-left: 2px; }
+
+.anchor-chip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+.anchor-chip .link-button { margin-left: 6px; }
+
+/* ---------- Kleding: foto of tekening ---------- */
+
+.item-photo {
+  display: block; width: 100%; aspect-ratio: 1;
+  object-fit: cover; border-radius: 3px;
+}
+.item-photo--small { flex: none; width: 52px; }
+.garment { display: block; width: 100%; height: 100%; overflow: visible; }
+.garment-line {
+  fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round;
+  opacity: 0.75;
+}
+.item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-meta { display: block; font-size: 15px; color: var(--ink-soft); }
+.color-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+
+/* Hangertje: haakt over de stang erboven. */
+.piece--hangs::before, .rack:not(.rack--shelf) .item-card::before {
+  content: ''; display: block; width: 62%; max-width: 84px; aspect-ratio: 60 / 34;
+  margin: 0 auto;
+  background: var(--ink);
+  -webkit-mask: var(--hanger) center / contain no-repeat;
+  mask: var(--hanger) center / contain no-repeat;
+}
+
+/* Een tekening heeft bovenaan wat lucht: schuif hem tegen het hangertje aan. */
+.piece--hangs .garment, .rack:not(.rack--shelf) .garment { margin-top: -9%; }
+/* Schoenen en accessoires staan met hun onderkant op de vloer of de plank. */
+.piece--floor .garment { margin-bottom: -12%; }
+
+/* ---------- De outfit aan de stang ---------- */
+
+.closet {
+  position: relative; display: grid; gap: 14px;
+  margin: 22px 0 14px; padding: 2px 0 10px;
+  border-bottom: 2px solid var(--ink); /* de vloer */
+}
+.closet::before { /* de stang loopt door tot de rand van het scherm */
+  content: ''; position: absolute; top: 0; left: -20px; right: -20px; height: 6px;
+  background: var(--ink);
+}
+.closet--2 { grid-template-columns: minmax(0, 180px) minmax(0, 124px); justify-content: center; column-gap: 24px; }
+.closet--1 { grid-template-columns: minmax(0, 200px); justify-content: center; }
+.closet-column {
+  list-style: none; margin: 0; padding: 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.piece { position: relative; min-width: 0; text-align: center; }
+.piece--floor { margin-top: auto; }
+.piece .item-name { display: block; font-size: 15px; padding-top: 2px; }
+.piece-button { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.pin {
+  position: absolute; top: 34px; right: 4px;
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: var(--tape); color: var(--tape-ink);
+}
+.pin .icon { width: 20px; height: 20px; }
+
+.closet--compact { margin: 8px 0 0; padding-bottom: 0; border-bottom: 0; }
+.closet--compact::before { left: 0; right: 0; height: 4px; }
+.closet--compact .closet-column { flex-direction: row; gap: 10px; }
+.closet--compact .piece { flex: 0 1 72px; display: flex; flex-direction: column; }
+.closet--compact .piece--floor { padding-top: 20px; }
+.closet--empty { display: block; margin: 8px 0 0; padding: 14px 0 0; border: 0; color: var(--ink-soft); font-size: 15px; }
+.closet--empty::before { left: 0; right: 0; height: 4px; }
+
+.accessory-row { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.accessory-row li { display: flex; align-items: center; gap: 8px; font-size: 15px; max-width: 100%; }
+.accessory-row .item-photo--small { width: 44px; }
+.accessory-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accessory-row--compact { margin: 6px 0 0; }
+
+.planned { margin: 18px 0 -8px; font-weight: 700; }
+.outfit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.outfit-actions .button { flex: 1 1 auto; }
+.outfit-actions .button:first-child { flex-basis: 100%; }
+.explanation { margin: 22px 0 10px; font-size: 19px; line-height: 1.35; max-width: 44ch; }
+.tips { list-style: none; margin: 0 0 12px; padding: 0; }
+.tips li { margin: 4px 0; padding-left: 14px; border-left: 4px solid var(--tape); }
+
+.harmony { display: flex; align-items: center; gap: 12px; margin: 14px 0; font-size: 16px; }
+/* Meetlint: om de tien procent een streepje. */
+.harmony-tape {
+  flex: none; width: 82px; height: 20px; overflow: hidden; border-radius: 2px;
   background: var(--surface-2);
-  border-radius: var(--radius-small);
-  padding: 10px 12px;
-  font-size: 14px;
-  margin: 12px 0;
+}
+.harmony-tape span {
+  display: block; height: 100%;
+  background: repeating-linear-gradient(90deg, transparent 0 6.7px, rgb(16 48 44 / 0.55) 6.7px 8.2px) 0 0 / 100% 8px no-repeat, var(--tape);
 }
 
-/* ---------- Weer ---------- */
-
-.weather-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-.weather-card {
-  display: flex; flex-direction: column; gap: 2px;
-  text-align: left;
-  padding: 14px;
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: border-color 0.15s ease;
+.vote-row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.vote-row .muted { margin: 0 4px 0 0; }
+.vote {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: var(--radius); background: var(--surface-2);
 }
-.weather-card--selected { border-color: var(--accent); }
-.weather-day { font-size: 13px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
-.weather-main { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
-.weather-icon { font-size: 28px; }
-.weather-temp { font-family: var(--font-display); font-size: 38px; line-height: 1; }
-.weather-desc { font-size: 13px; color: var(--ink-soft); }
-.weather-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-top: 6px; }
+.vote--active { background: var(--tape); color: var(--tape-ink); opacity: 1; }
+
+.laundry-picker { margin: 18px 0 0; }
+.laundry-picker .chip-row { margin: 8px 0; }
+.laundry-picker .chip:not(.chip--active) { background: var(--surface-2); }
+.laundry-picker .hint { margin: 0; }
+
+/* ---------- Kast: stangen en planken ---------- */
+
+.action-row { display: flex; flex-wrap: wrap; gap: 0 4px; margin: -6px 0 10px -12px; }
+.laundry-actions { margin: 8px 0; }
+
+.rack { margin: 26px 0 0; }
+.rack h2 { margin-bottom: 8px; }
+.rack-items {
+  list-style: none; margin: 0 -20px; padding: 2px 20px 0;
+  display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none;
+}
+.rack-items::-webkit-scrollbar { display: none; }
+.rack-items li { flex: none; width: 124px; }
+/* De stang is de achtergrond van de rij, zodat hij blijft staan als je opzij schuift. */
+.rack:not(.rack--shelf) .rack-items { background: linear-gradient(var(--ink) 0 0) 0 0 / 100% 6px no-repeat; }
+.rack-items--all { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 14px; }
+.rack-items--all li { width: auto; }
+.item-card {
+  display: block; width: 100%; padding: 0; text-align: left;
+  border: 0; background: none;
+}
+.item-card .item-name { display: block; padding-top: 6px; }
+/* Op een plank: de streep loopt onder het stuk door. */
+.rack--shelf .item-photo { border-radius: 3px 3px 0 0; }
+.rack--shelf .item-name { border-top: 6px solid var(--ink); margin: 0 -7px; padding: 6px 7px 0; }
+.laundry-item { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+
+.search-field { position: relative; margin: 0 0 10px; }
+.search-field input { padding-right: 44px; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 42px; border: 0; background: none; color: var(--ink-soft);
+}
 
 /* ---------- Locatie ---------- */
 
 .search-row { display: flex; gap: 8px; margin: 12px 0; }
-.search-row input { flex: 1; }
+.search-row input { flex: 1; min-width: 0; }
 .place-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .place-list button {
-  width: 100%; min-height: 44px; padding: 10px 4px;
+  width: 100%; min-height: 46px; padding: 10px 0;
   text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none;
 }
 
-/* ---------- Outfit ---------- */
+/* ---------- Weekplanner ---------- */
 
-.explanation { font-size: 17px; margin: 0 0 12px; }
+.plan-list { list-style: none; margin: 0; padding: 0; }
+.plan-day { margin: 28px 0; }
+.plan-day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.plan-day-head h2 { margin: 0 0 2px; }
+.plan-day-head h2::first-letter { text-transform: uppercase; }
+.plan-day-head .muted { margin: 0; font-size: 16px; }
+.plan-tip { margin: 2px 0 0; font-size: 16px; }
 
-.card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.card-title-row h2 { margin: 0; }
-.keep-button {
-  flex: none; min-height: 36px; padding: 6px 12px;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--ink); font-weight: 600;
+/* ---------- Inzicht ---------- */
+
+.summary { margin: 0; font-size: 21px; line-height: 1.3; max-width: 32ch; }
+
+.rank-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.rank-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+.rank-text { display: flex; flex-direction: column; flex: 1; min-width: 130px; }
+.rank-actions { display: flex; gap: 2px; flex-wrap: wrap; }
+@media (max-width: 480px) { .rank-actions { flex-basis: 100%; margin: -4px 0 6px 64px; } }
+.rank-value { font-variant-numeric: tabular-nums; }
+
+/* Je kleuren als kleren die je van opzij aan de stang ziet hangen. */
+.color-bar { display: flex; gap: 2px; height: 96px; margin: 12px 0; padding: 0 8px; border-top: 6px solid var(--ink); }
+.color-bar span { min-width: 6px; border-radius: 0 0 3px 3px; }
+.color-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.color-legend li { display: flex; align-items: center; gap: 6px; }
+
+.diary-count { margin: 0; font-size: 15px; }
+.diary-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+.diary-nav .vote { font-size: 24px; line-height: 1; }
+.diary-nav .vote:disabled { opacity: 0.35; }
+.diary-month::first-letter { text-transform: uppercase; }
+.diary-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.diary-weekday { text-align: center; font-size: 14px; color: var(--ink-soft); }
+.diary-day {
+  position: relative; aspect-ratio: 5 / 6; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 3px; border: 0; border-radius: 3px;
+  background: none; color: var(--ink); overflow: hidden;
 }
-.keep-button:disabled { opacity: 1; color: var(--accent); border-color: var(--accent); }
+.diary-day:disabled { color: var(--ink-soft); opacity: 0.5; }
+.diary-day--worn { background: var(--surface-2); }
+.diary-day--today .diary-date { background: var(--tape); color: var(--tape-ink); font-weight: 700; border-radius: 2px; padding: 0 5px; }
+.diary-date { font-size: 14px; line-height: 1.25; }
+.diary-day .item-photo--small { width: auto; flex: 1; min-height: 0; max-width: 100%; }
 
-/* Fotocollage: 2×2 bij een complete outfit, anders zoveel kolommen als er stukken zijn */
-.collage {
-  list-style: none; margin: 0 0 16px; padding: 0;
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-}
-.collage--1 { grid-template-columns: minmax(0, 260px); }
-.collage--3, .collage--5 { grid-template-columns: repeat(3, 1fr); }
-.collage--5 .collage-caption .item-meta { display: none; }
-.collage-tile {
-  display: flex; flex-direction: column; gap: 6px; min-width: 0;
-  padding: 6px 6px 8px; background: var(--surface-2); border-radius: var(--radius-small);
-}
-.collage-tile .item-photo { border-radius: 8px; }
-.collage-caption { display: flex; flex-direction: column; min-width: 0; padding: 0 2px; }
-.collage--3 .collage-caption .item-meta { display: none; }
-
-/* ---------- Outfit samenstellen ---------- */
-
-.builder-preview {
-  background: var(--bg); border-radius: var(--radius); padding: 10px;
-  min-height: 72px; flex-shrink: 0; display: grid; place-items: center;
-}
-.builder-preview .collage { margin: 0; width: 100%; }
-.builder-preview .muted { margin: 0; text-align: center; }
-
-.photo-strip {
-  display: flex; gap: 8px; overflow-x: auto;
-  scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin: 0 -16px; padding: 4px 16px;
-}
-.photo-strip::-webkit-scrollbar { display: none; }
-.strip-item {
-  flex: none; width: 96px; scroll-snap-align: start;
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 4px; border: 2px solid transparent; border-radius: 12px; background: none;
-  text-align: left;
-}
-.strip-item .item-photo { font-size: 32px; }
-.strip-item--chosen { border-color: var(--accent); background: var(--accent-soft); }
-.strip-name { font-size: 12px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ---------- Kast ---------- */
-
-.chips {
-  display: flex; gap: 8px;
-  overflow-x: auto; scrollbar-width: none;
-  margin: 0 -16px 16px; padding: 2px 16px;
-}
-.chips::-webkit-scrollbar { display: none; }
-.chip {
-  flex: none; min-height: 36px; padding: 6px 14px;
-  border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface);
-}
-.chip--active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.chip-count { opacity: 0.6; font-size: 13px; margin-left: 2px; }
-
-.item-grid {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
-}
-.item-card {
-  width: 100%; height: 100%;
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 8px 8px 12px;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: transform 0.1s ease;
-}
-.item-card:active { transform: scale(0.98); }
-.item-card .item-photo { margin-bottom: 6px; }
-
-.item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-meta { font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 4px; }
-
-.item-photo {
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: var(--radius-small);
-  display: grid; place-items: center;
-  font-size: 44px;
-}
-.item-photo--placeholder { background: color-mix(in srgb, var(--swatch) 32%, var(--surface-2)); }
-.item-photo--small { flex: none; width: 52px; font-size: 24px; border-radius: 8px; }
-
-.color-dot {
-  flex: none; width: 10px; height: 10px; border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-/* ---------- Formulier (onderblad) ---------- */
+/* ---------- Lade (formulieren) ---------- */
 
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 10;
   display: flex; align-items: flex-end; justify-content: center;
-  background: rgb(20 18 15 / 0.45);
-  animation: fade-in 0.15s ease;
+  background: rgb(11 33 31 / 0.6);
 }
+.sheet-backdrop--top { z-index: 15; }
 .sheet {
   width: 100%; max-width: 560px; max-height: 92dvh; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 16px;
-  padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-radius: 20px 20px 0 0;
-  animation: slide-up 0.2s ease;
+  display: flex; flex-direction: column; gap: 20px;
+  padding: 22px 20px calc(16px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  animation: slide-up 0.2s ease-out;
 }
+.sheet > * { flex-shrink: 0; }
 @media (min-width: 600px) {
   .sheet-backdrop { align-items: center; }
-  .sheet { border-radius: 20px; }
+  .sheet { border-radius: var(--radius); }
 }
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes slide-up { from { transform: translateY(24px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .sheet, .sheet-backdrop { animation: none; }
-}
+@keyframes slide-up { from { transform: translateY(32px); } }
 
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
-.field > span, .field legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px; }
-.hint { color: var(--ink-soft); font-size: 13px; }
+.field > span, .field legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.field .chip-row { margin-left: -10px; }
+.hint--accent { color: var(--ink); font-weight: 600; }
 
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .swatch { position: relative; cursor: pointer; }
 .swatch input, .segmented input { position: absolute; opacity: 0; pointer-events: none; }
-.swatch-dot {
-  display: block; width: 32px; height: 32px; border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
-}
-.swatch input:checked + .swatch-dot { outline: 3px solid var(--ink); outline-offset: 2px; }
-.swatch input:focus-visible + .swatch-dot { outline: 3px solid var(--accent); outline-offset: 2px; }
-.swatch-label {
-  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-}
+.swatch-dot { display: block; width: 34px; height: 34px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); }
+.swatch input:checked + .swatch-dot { outline: 4px solid var(--tape); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+.swatch input:focus-visible + .swatch-dot { outline: 3px solid var(--ink); outline-offset: 3px; }
+.swatch-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.segmented { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+/* Warmte van 1 tot 5, als één stuk lint */
+.segmented { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: var(--radius); overflow: hidden; background: var(--surface-2); }
 .segmented label { cursor: pointer; }
-.segmented span {
-  display: grid; place-items: center; min-height: 44px;
-  border: 1px solid var(--line); border-radius: var(--radius-small);
-  background: var(--surface);
-  font-weight: 600;
-}
-.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.segmented span { display: grid; place-items: center; min-height: 46px; font-weight: 600; }
+.segmented input:checked + span { background: var(--tape); color: var(--tape-ink); font-weight: 700; }
+.segmented input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: -3px; }
 
-.check { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
-.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.check input, .pack-item input { width: 22px; height: 22px; flex: none; accent-color: var(--tape); }
 
-.hint--accent { color: var(--accent); font-weight: 600; }
-.button--busy { opacity: 0.7; pointer-events: none; }
-label.button { cursor: pointer; }
-
-.photo-block { display: flex; align-items: center; gap: 14px; }
-.photo-preview {
-  flex: none; width: 140px; aspect-ratio: 1;
-  border-radius: var(--radius); object-fit: cover; overflow: hidden;
-}
-.photo-preview .item-photo { border-radius: 0; }
-.photo-preview--empty {
-  display: grid; place-items: center; text-align: center;
-  border: 2px dashed var(--line); color: var(--ink-soft); font-size: 13px;
-}
-.photo-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.photo-block { display: flex; align-items: center; gap: 16px; }
+.photo-preview { flex: none; width: 140px; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.photo-preview--empty { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-soft); font-size: 15px; }
+.photo-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
 
 .sheet-actions {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom));
-  margin: 0 -16px calc(-16px - env(safe-area-inset-bottom));
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 4px;
+  position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); z-index: 1;
+  margin: 0 -20px calc(-16px - env(safe-area-inset-bottom));
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 2px solid var(--ink);
 }
 
-/* ---------- Tabbalk onderaan ---------- */
+/* Past alles niet op één regel, dan vult de belangrijkste knop de rest van de rij. */
+.sheet-actions .button:last-child { flex: 1 1 auto; }
+.sheet > h2 + .muted { margin: -14px 0 0; }
+
+/* ---------- Outfit samenstellen ---------- */
+
+.builder-preview { min-height: 72px; }
+.builder-preview .closet { width: min(100%, 320px); margin: 0 auto 10px; }
+.builder-preview .closet::before { left: 0; right: 0; }
+
+.photo-strip {
+  display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -20px; padding: 4px 20px;
+}
+.photo-strip::-webkit-scrollbar { display: none; }
+.strip-item {
+  flex: none; width: 96px; padding: 6px; text-align: left;
+  border: 0; border-radius: var(--radius); background: none;
+}
+.strip-item--chosen { background: var(--tape); color: var(--tape-ink); }
+.strip-item--chosen .garment-line { stroke: var(--tape-ink); }
+.strip-name { display: block; font-size: 14px; line-height: 1.25; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Koop-check ---------- */
+
+.verdict { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface-2); }
+.verdict strong { font-size: 28px; letter-spacing: -0.02em; line-height: 1.1; }
+.verdict--koop { background: var(--tape); color: var(--tape-ink); }
+.verdict--skip { background: var(--danger-soft); }
+
+/* ---------- Foto bijsnijden ---------- */
+
+.crop-frame { display: grid; place-items: center; }
+.crop-canvas {
+  width: 100%; max-width: 340px; aspect-ratio: 1; border-radius: 3px;
+  touch-action: none; /* slepen met je vinger verschuift de foto, niet de pagina */
+  cursor: grab; background: var(--surface);
+}
+.crop-canvas:active { cursor: grabbing; }
+.crop-controls { display: flex; align-items: flex-end; gap: 12px; }
+.crop-zoom { flex: 1; }
+.crop-zoom input { width: 100%; accent-color: var(--ink); min-height: 0; padding: 0; border: 0; background: none; }
+
+/* ---------- Reis en paklijst ---------- */
+
+.date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pack-group h3 { margin: 14px 0 4px; }
+.pack-list { list-style: none; margin: 0; padding: 0; }
+.pack-item { display: flex; align-items: center; gap: 12px; padding: 6px 0; cursor: pointer; }
+.pack-item--done .item-name { text-decoration: line-through; color: var(--ink-soft); }
+.trip-day { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+.trip-day .muted { margin: 0; font-size: 16px; }
+
+/* ---------- Tabbalk: de plint van de kast ---------- */
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
   display: flex; justify-content: center;
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line);
+  background: var(--plinth);
 }
 .tab {
-  flex: 1 1 0; max-width: 140px; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
-  padding: 8px 2px;
-  border: 0; background: none;
-  color: var(--ink-soft); font-size: 12px; font-weight: 600;
+  flex: 1 1 0; max-width: 128px; min-width: 0; min-height: 60px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 6px 2px; border: 0; background: none;
+  color: var(--plinth-ink); font-size: 14px; font-weight: 500;
 }
-.tab span { font-size: 22px; filter: grayscale(1); opacity: 0.6; }
-.tab--active { color: var(--accent); }
-.tab--active span { filter: none; opacity: 1; }
-
-/* ---------- Badges, chips en kleine knoppen ---------- */
-
-.button--small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
-
-.badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px; border-radius: 999px;
-  background: var(--surface-2); color: var(--ink);
-  font-size: 13px; font-weight: 500;
-}
-p.badge { margin: 0 0 8px; }
-.badge--planned { background: var(--accent-soft); }
-.badge--harmony { margin: 0 0 12px; }
-.badge--harmony strong { font-variant-numeric: tabular-nums; }
-.badge--high { background: var(--accent-soft); }
-.badge--high strong { color: var(--accent); }
-.badge--mid { background: var(--surface-2); }
-.badge--low { background: var(--danger-soft); }
-.badge--low strong { color: var(--danger); }
-
-.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.occasion-row { margin: 16px 0 0; }
-
-.action-row { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 14px; }
-
-.anchor-chip {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  margin: 12px 0 0; padding: 8px 12px;
-  background: var(--accent-soft); border-radius: var(--radius-small);
-  font-size: 14px;
-}
-.anchor-chip .link-button { margin-left: auto; }
-
-/* ---------- Stemmen en vastzetten ---------- */
-
-.vote-row { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
-.vote-row .muted { margin: 0; flex: 1; font-size: 14px; }
-.vote {
-  width: 44px; height: 44px; border-radius: 50%;
-  border: 1px solid var(--line); background: var(--surface);
-  font-size: 20px;
-}
-.vote--active { background: var(--accent-soft); border-color: var(--accent); }
-
-.collage-tile { position: relative; }
-.collage-button {
-  display: flex; flex-direction: column; gap: 6px;
-  width: 100%; padding: 0; border: 0; background: none; text-align: left;
-}
-.collage-tile--pinned { box-shadow: inset 0 0 0 2px var(--accent); }
-.pin {
-  position: absolute; top: 10px; right: 10px;
-  display: grid; place-items: center; width: 30px; height: 30px;
-  border-radius: 50%; background: var(--surface); box-shadow: var(--shadow);
-  font-size: 15px;
-}
-.outfit-card .hint { margin: -8px 0 12px; }
-
-.collage--compact { grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }
-.collage--compact .collage-tile { padding: 4px; }
-.collage--compact .item-photo { font-size: 24px; }
-
-/* ---------- Wasmand ---------- */
-
-.laundry-picker { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.laundry-picker .chip-row { margin: 10px 0; }
-.laundry-picker .hint { margin: 0; }
-.laundry-actions { margin-top: 0; }
-.laundry-item { display: flex; flex-direction: column; gap: 6px; }
-.laundry-item .item-card { flex: 1; height: auto; }
-
-/* ---------- Weekplanner ---------- */
-
-.plan-list { list-style: none; margin: 0; padding: 0; }
-.plan-day { margin: 12px 0; }
-.plan-day-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.plan-day-head h2 { font-size: 18px; margin: 0 0 2px; }
-.plan-day-head h2::first-letter { text-transform: uppercase; }
-.plan-day-head .muted { margin: 0; font-size: 13px; }
-.plan-day .hint { margin: 0; }
-
-/* ---------- Inzicht ---------- */
-
-.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-}
-.stat strong { font-family: var(--font-display); font-size: 28px; line-height: 1.1; }
-.stat span { font-size: 12px; color: var(--ink-soft); }
-
-.rank-list { list-style: none; margin: 8px 0 0; padding: 0; }
-.rank-list li {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 8px 0; border-bottom: 1px solid var(--line);
-}
-.rank-list li:last-child { border-bottom: 0; }
-.rank-text { display: flex; flex-direction: column; flex: 1; min-width: 120px; }
-.rank-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.rank-value { font-variant-numeric: tabular-nums; }
-
-.color-bar {
-  display: flex; height: 18px; margin: 8px 0 12px;
-  border-radius: 999px; overflow: hidden; box-shadow: 0 0 0 1px var(--line);
-}
-.color-bar span { min-width: 6px; }
-.color-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
-.color-legend li { display: flex; align-items: center; gap: 6px; }
-
-/* ---------- Koop-check ---------- */
-
-.verdict {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 14px 16px; border-radius: var(--radius);
-  background: var(--surface-2); border-left: 6px solid var(--ink-soft);
-}
-.verdict strong { font-family: var(--font-display); font-size: 22px; }
-.verdict--koop { background: var(--accent-soft); border-left-color: var(--accent); }
-.verdict--skip { background: var(--danger-soft); border-left-color: var(--danger); }
-.verdict--twijfel { border-left-color: #c99a2e; }
-
-/* ---------- Accessoires en tips ---------- */
-
-.accessory-row {
-  list-style: none; margin: -8px 0 16px; padding: 0;
-  display: flex; flex-wrap: wrap; gap: 8px;
-}
-.accessory-row li {
-  display: flex; align-items: center; gap: 8px;
-  padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface-2);
-  font-size: 13px; max-width: 100%;
-}
-.accessory-row .item-photo--small { width: 36px; font-size: 18px; border-radius: 50%; }
-.accessory-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.accessory-row--compact { margin: 6px 0 0; }
-.accessory-row--compact li { padding: 2px; }
-
-.tips { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.tips li {
-  display: flex; gap: 8px; align-items: flex-start;
-  padding: 8px 12px; border-radius: var(--radius-small);
-  background: var(--accent-soft); font-size: 14px;
-}
-.plan-tip { margin: 4px 0 0; font-size: 13px; color: var(--ink-soft); }
-
-/* ---------- Draagdagboek ---------- */
-
-.diary-count { margin: 0; font-size: 13px; }
-.diary-nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
-.diary-nav .vote { font-size: 22px; line-height: 1; }
-.diary-nav .vote:disabled { opacity: 0.3; }
-.diary-month::first-letter { text-transform: uppercase; }
-.diary-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.diary-weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; }
-.diary-day {
-  position: relative; aspect-ratio: 1; min-width: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding: 3px; border: 1px solid transparent; border-radius: 8px;
-  background: var(--surface-2); color: var(--ink); overflow: hidden;
-}
-.diary-day:disabled { background: transparent; color: var(--ink-soft); opacity: 0.45; }
-.diary-day--worn { background: var(--accent-soft); }
-.diary-day--today { border-color: var(--accent); font-weight: 700; }
-.diary-date { font-size: 11px; line-height: 1.2; }
-.diary-day .item-photo--small {
-  position: absolute; inset: auto 3px 3px 3px; width: auto; height: calc(100% - 18px);
-  aspect-ratio: auto; font-size: 14px; border-radius: 5px;
-}
-
-/* ---------- Foto bijsnijden ---------- */
-
-.sheet-backdrop--top { z-index: 15; }
-.crop-frame {
-  display: grid; place-items: center;
-  background: var(--surface-2); border-radius: var(--radius); padding: 8px;
-}
-.crop-canvas {
-  width: 100%; max-width: 340px; aspect-ratio: 1;
-  border-radius: var(--radius-small);
-  touch-action: none; /* slepen met je vinger verschuift de foto, niet de pagina */
-  cursor: grab; background: var(--surface);
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.crop-canvas:active { cursor: grabbing; }
-.crop-controls { display: flex; align-items: flex-end; gap: 12px; }
-.crop-zoom { flex: 1; }
-.crop-zoom input { width: 100%; accent-color: var(--accent); min-height: 0; padding: 0; border: 0; background: none; }
-
-/* ---------- Reis en paklijst ---------- */
-
-.date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pack-group h3 { margin: 12px 0 4px; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
-.pack-list { list-style: none; margin: 0; padding: 0; }
-.pack-item {
-  display: flex; align-items: center; gap: 12px;
-  padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer;
-}
-.pack-item input { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
-.pack-item--done .item-name { text-decoration: line-through; color: var(--ink-soft); }
-.trip-day { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.trip-day .muted { margin: 0; font-size: 13px; }
-
-/* ---------- Zoeken ---------- */
-
-.search-field { position: relative; margin: 0 0 12px; }
-.search-field input { padding-right: 40px; }
-.search-field input::-webkit-search-cancel-button { display: none; }
-.search-clear {
-  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
-  width: 36px; height: 36px; border: 0; background: none; color: var(--ink-soft);
-}
+.tab--active { color: var(--tape); font-weight: 700; }
+.tab:focus-visible { outline-color: var(--tape); outline-offset: -4px; }
 
 /* ---------- Melding met "Ongedaan maken" ---------- */
 
 .toast {
-  position: fixed; z-index: 20;
-  left: 50%; transform: translateX(-50%);
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  width: min(calc(100% - 32px), 520px);
-  display: flex; align-items: center; gap: 8px;
-  padding: 10px 8px 10px 16px;
-  border-radius: var(--radius);
-  background: var(--ink); color: var(--bg);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
-  animation: slide-up 0.2s ease;
+  position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 520px);
+  display: flex; align-items: center; gap: 8px; padding: 8px 6px 8px 16px;
+  border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  box-shadow: 0 4px 20px rgb(11 33 31 / 0.35);
 }
-.toast > span { flex: 1; font-size: 14px; }
-.toast-action {
-  border: 0; background: none; padding: 8px;
-  color: var(--accent-soft); font-weight: 700; white-space: nowrap;
-}
-.toast-close { border: 0; background: none; padding: 8px; color: inherit; opacity: 0.7; }
-@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+.toast > span { flex: 1; font-size: 16px; }
+.toast-action { border: 0; border-radius: var(--radius); background: var(--tape); color: var(--tape-ink); padding: 8px 12px; font-weight: 700; white-space: nowrap; }
+.toast-close { border: 0; background: none; padding: 8px 12px; color: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 
 /* ---------- Heel smalle schermen ---------- */
 
 @media (max-width: 360px) {
-  .weather-temp { font-size: 32px; }
+  .weather-row { gap: 14px; }
 }

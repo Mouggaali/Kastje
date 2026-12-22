@@ -51,7 +51,7 @@ export function LocationPicker({ message, onPick, onUseMyLocation, onCancel }: P
         <ul className="place-list">
           {results.map((place) => (
             <li key={`${place.latitude},${place.longitude}`}>
-              <button onClick={() => onPick(place)}>📍 {place.name}</button>
+              <button onClick={() => onPick(place)}>{place.name}</button>
             </li>
           ))}
         </ul>
