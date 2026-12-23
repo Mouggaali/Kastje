@@ -6,7 +6,7 @@ import { laundryItems } from '../outfit/laundry';
 import { colorInfo, itemColors } from '../outfit/colors';
 import { CATEGORIES, categoryInfo, OCCASIONS, PATTERNS, type Category, type ClothingItem } from '../types';
 import { BuyCheckSheet } from './BuyCheckSheet';
-import { ItemForm, type PhotoChange } from './ItemForm';
+import { ItemForm, type Carried, type PhotoChange } from './ItemForm';
 import { ItemPhoto } from './ItemPhoto';
 
 interface Props {
@@ -62,6 +62,7 @@ export function WardrobeView(props: Props) {
   const [editing, setEditing] = useState<Editing | null>(null);
   // Wachtrij bij "Meerdere foto's": de foto's worden één voor één ingevuld.
   const [queue, setQueue] = useState<Editing[]>([]);
+  const [carried, setCarried] = useState<Carried>();
   const [queueTotal, setQueueTotal] = useState(0);
   const [processing, setProcessing] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -105,6 +106,7 @@ export function WardrobeView(props: Props) {
     if (prepared.length < files.length) {
       setPhotoError(`${files.length - prepared.length} foto('s) konden niet worden gelezen en zijn overgeslagen.`);
     }
+    setCarried(undefined);
     setQueue(prepared);
     setQueueTotal(prepared.length);
     setProcessing(false);
@@ -149,6 +151,7 @@ export function WardrobeView(props: Props) {
 
   const count = (category: Category) => activeItems.filter((i) => i.category === category).length;
   const queued = queue[0];
+  const takenNames = (except?: ClothingItem) => items.filter((i) => i.id !== except?.id).map((i) => i.name);
 
   return (
     <section className="view">
@@ -274,6 +277,7 @@ export function WardrobeView(props: Props) {
       {editing && (
         <ItemForm
           item={editing.item}
+          takenNames={takenNames(editing.item)}
           initialPhoto={editing.photo}
           initialColor={editing.color}
           initialSource={editing.source}
@@ -292,6 +296,8 @@ export function WardrobeView(props: Props) {
       {!editing && queued && (
         <ItemForm
           key={queueTotal - queue.length}
+          takenNames={takenNames()}
+          carried={carried}
           initialPhoto={queued.photo}
           initialColor={queued.color}
           initialSource={queued.source}
@@ -299,6 +305,7 @@ export function WardrobeView(props: Props) {
           progress={`Foto ${queueTotal - queue.length + 1} van ${queueTotal}`}
           onSave={async (saved, photo) => {
             await saveItem(saved, photo);
+            setCarried({ category: saved.category, accessoryType: saved.accessoryType, occasions: saved.occasions });
             setQueue((q) => q.slice(1));
           }}
           onSkip={() => setQueue((q) => q.slice(1))}

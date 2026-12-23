@@ -4,6 +4,7 @@ import { getPhoto } from '../data/photos';
 import { isCutout, removeBackground, rotatePhoto } from '../data/removeBackground';
 import { useObjectUrl } from '../data/useObjectUrl';
 import { resizeImage } from '../data/resizeImage';
+import { suggestName, suggestWarmth } from '../data/itemDefaults';
 import { newId } from '../data/storage';
 import { COLORS, colorInfo } from '../outfit/colors';
 import {
@@ -24,6 +25,9 @@ import { PhotoEditor } from './PhotoEditor';
 
 export type PhotoChange = { kind: 'keep' } | { kind: 'remove' } | { kind: 'new'; blob: Blob };
 
+/** Keuzes die bij een reeks foto's meegaan naar het volgende stuk. */
+export type Carried = Pick<ClothingItem, 'category' | 'accessoryType' | 'occasions'>;
+
 interface Props {
   /** Leeg bij een nieuw kledingstuk */
   item?: ClothingItem;
@@ -35,6 +39,10 @@ interface Props {
   initialSource?: Blob;
   /** Tweede kleur die in die foto is gezien (alleen een voorstel) */
   initialSecondColor?: string;
+  /** Wat je bij het vorige stuk van de reeks koos */
+  carried?: Carried;
+  /** Namen die al in de kast voorkomen, zodat een voorgestelde naam uniek is */
+  takenNames: string[];
   onSave: (item: ClothingItem, photo: PhotoChange) => Promise<void>;
   onDelete?: () => void;
   /** Opruimen zonder te verwijderen */
@@ -57,11 +65,15 @@ function colorHintText(colorId: string) {
 
 export function ItemForm(props: Props) {
   const { item, initialPhoto, initialColor, initialSource, initialSecondColor } = props;
+  const { carried, takenNames } = props;
   const { onSave, onDelete, onArchive, onBuildAround, progress, onSkip, onCancel } = props;
-  const [name, setName] = useState(item?.name ?? '');
-  const [category, setCategory] = useState<Category>(item?.category ?? 'shirt');
-  const [accessoryType, setAccessoryType] = useState<AccessoryType>(item?.accessoryType ?? 'anders');
-  const [occasions, setOccasions] = useState<Occasion[]>(item?.occasions ?? ['casual']);
+  // Naam en warmte: null zolang je ze niet zelf hebt gekozen; dan vult Kastje ze in.
+  const [typedName, setTypedName] = useState<string | null>(item?.name ?? null);
+  const [category, setCategory] = useState<Category>(item?.category ?? carried?.category ?? 'shirt');
+  const [accessoryType, setAccessoryType] = useState<AccessoryType>(
+    item?.accessoryType ?? carried?.accessoryType ?? 'anders',
+  );
+  const [occasions, setOccasions] = useState<Occasion[]>(item?.occasions ?? carried?.occasions ?? ['casual']);
   const [price, setPrice] = useState(item?.price !== undefined ? String(item.price) : '');
   const [color, setColor] = useState(item?.color ?? initialColor ?? 'zwart');
   // Bij een bestaand stuk heb je de kleur al gekozen; dan veranderen we hem niet automatisch.
@@ -71,7 +83,9 @@ export function ItemForm(props: Props) {
   const [color2, setColor2] = useState<string | null>(item?.color2 ?? null);
   // Een tweede kleur die we in de foto zagen; pas na jouw bevestiging wordt het de tweede kleur.
   const [secondSuggestion, setSecondSuggestion] = useState<string | null>(item?.color2 ? null : (initialSecondColor ?? null));
-  const [warmth, setWarmth] = useState<Warmth>(item?.warmth ?? 3);
+  const [chosenWarmth, setChosenWarmth] = useState<Warmth | null>(item?.warmth ?? null);
+  const warmth = chosenWarmth ?? suggestWarmth(category, accessoryType);
+  const suggestedName = suggestName({ category, accessoryType, color, pattern }, takenNames);
   const [waterproof, setWaterproof] = useState(item?.waterproof ?? false);
   const [inLaundry, setInLaundry] = useState(item?.inLaundry ?? false);
   const [photo, setPhoto] = useState<PhotoChange>(initialPhoto ? { kind: 'new', blob: initialPhoto } : { kind: 'keep' });
@@ -249,10 +263,6 @@ export function ItemForm(props: Props) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!name.trim()) {
-      setError('Geef het kledingstuk een naam.');
-      return;
-    }
     if (occasions.length === 0) {
       setError('Kies minstens één gelegenheid.');
       return;
@@ -270,7 +280,7 @@ export function ItemForm(props: Props) {
         {
           ...item,
           id: item?.id ?? newId(),
-          name: name.trim(),
+          name: typedName?.trim() || suggestedName,
           category,
           accessoryType: category === 'accessoire' ? accessoryType : undefined,
           pattern: pattern === 'effen' ? undefined : pattern,
@@ -388,15 +398,6 @@ export function ItemForm(props: Props) {
         )}
 
         <label className="field">
-          <span>Naam</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Bijv. Navy regenjas"
-          />
-        </label>
-
-        <label className="field">
           <span>Categorie</span>
           <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
             {CATEGORIES.map((c) => (
@@ -421,6 +422,17 @@ export function ItemForm(props: Props) {
             <small className="hint">Kastje stelt sjaal, muts, zonnebril, pet en paraplu vanzelf voor bij het juiste weer.</small>
           </label>
         )}
+
+        <label className="field">
+          <span>Naam</span>
+          <input
+            value={typedName ?? suggestedName}
+            onChange={(e) => setTypedName(e.target.value)}
+            // Tik je op de voorgestelde naam, dan typ je er zo een andere overheen.
+            onFocus={(e) => typedName === null && e.target.select()}
+            placeholder={suggestedName}
+          />
+        </label>
 
         <fieldset className="field">
           <legend>Kleur: {colorInfo(color).label.toLowerCase()}</legend>
@@ -505,7 +517,7 @@ export function ItemForm(props: Props) {
                   type="radio"
                   name="warmth"
                   checked={warmth === level}
-                  onChange={() => setWarmth(level)}
+                  onChange={() => setChosenWarmth(level)}
                 />
                 <span>{level}</span>
               </label>
