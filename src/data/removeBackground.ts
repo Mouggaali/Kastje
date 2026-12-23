@@ -1,4 +1,5 @@
 import { findGarment } from './cutout';
+import { softenShadow } from './shadow';
 
 /** Op deze grootte zoeken we het kledingstuk: scherp genoeg, en snel op een telefoon. */
 const WORK_PX = 1000;
@@ -33,7 +34,7 @@ export function canvasToPhoto(canvas: HTMLCanvasElement, transparent: boolean, q
 }
 
 /**
- * Haalt de achtergrond weg, helemaal op je eigen apparaat.
+ * Haalt de achtergrond weg en maakt schaduw op het kledingstuk zachter, helemaal op je eigen apparaat.
  * Geeft null als het kledingstuk niet goed van de ondergrond te onderscheiden is.
  */
 export async function removeBackground(photo: Blob): Promise<Blob | null> {
@@ -47,6 +48,7 @@ export async function removeBackground(photo: Blob): Promise<Blob | null> {
   const found = findGarment(image.data, canvas.width, canvas.height);
   if (!found) return null;
   for (let i = 0; i < found.alpha.length; i++) image.data[i * 4 + 3] = found.alpha[i];
+  softenShadow(image.data, canvas.width, canvas.height);
   context.putImageData(image, 0, 0);
 
   const { box } = found;
@@ -59,6 +61,18 @@ export async function removeBackground(photo: Blob): Promise<Blob | null> {
   };
   const blob = await render(RESULT_PX);
   return blob.type === 'image/png' ? render(PNG_RESULT_PX) : blob;
+}
+
+/** Maakt de schaduw zachter op een los kledingstuk dat al in de kast hangt. */
+export async function softenPhoto(photo: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(photo);
+  const { canvas, context } = makeCanvas(bitmap.width, bitmap.height);
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  softenShadow(image.data, canvas.width, canvas.height);
+  context.putImageData(image, 0, 0);
+  return canvasToPhoto(canvas, true, 0.9);
 }
 
 /** Draait een foto met de klok mee, in kwartslagen. */

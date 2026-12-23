@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { detectColors } from '../data/detectColor';
 import { getPhoto } from '../data/photos';
-import { isCutout, removeBackground, rotatePhoto } from '../data/removeBackground';
+import { isCutout, removeBackground, rotatePhoto, softenPhoto } from '../data/removeBackground';
 import { useObjectUrl } from '../data/useObjectUrl';
 import { resizeImage } from '../data/resizeImage';
 import { suggestName, suggestWarmth } from '../data/itemDefaults';
@@ -100,8 +100,8 @@ export function ItemForm(props: Props) {
   const [cutoutStatus, setCutoutStatus] = useState<'idle' | 'busy' | 'failed'>(initialPhoto ? 'busy' : 'idle');
   // Telt mee met elke nieuwe foto, zodat een trage uitkomst van een vorige foto niet meer telt.
   const photoVersion = useRef(0);
-  // Een bestaande foto die nog een achtergrond heeft.
-  const [storedPlain, setStoredPlain] = useState(false);
+  // Wat voor foto er al bij dit stuk hoort: met of zonder achtergrond.
+  const [storedKind, setStoredKind] = useState<'plain' | 'cutout' | null>(null);
   // De foto die nu in de bijsnijd-editor open staat.
   const [cropping, setCropping] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
@@ -147,12 +147,12 @@ export function ItemForm(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij het openen van het formulier
   }, []);
 
-  // Bij een bestaand stuk: heeft de foto nog een achtergrond?
+  // Bij een bestaand stuk: kijken of de foto nog een achtergrond heeft.
   useEffect(() => {
     if (!item?.hasPhoto) return;
     let cancelled = false;
     getPhoto(item.id)
-      .then((stored) => !cancelled && setStoredPlain(!!stored && !isCutout(stored)))
+      .then((stored) => !cancelled && stored && setStoredKind(isCutout(stored) ? 'cutout' : 'plain'))
       .catch(() => {});
     return () => {
       cancelled = true;
@@ -183,6 +183,21 @@ export function ItemForm(props: Props) {
     setPlain(stored);
     setPhoto({ kind: 'new', blob: stored });
     await tryCutout(stored);
+  }
+
+  /** Schaduw verzachten op een foto die al eerder van de achtergrond is ontdaan. */
+  async function softenStoredPhoto() {
+    setBusy(true);
+    setError('');
+    try {
+      const stored = item && (await getPhoto(item.id));
+      if (!stored) throw new Error('Geen foto');
+      setPhoto({ kind: 'new', blob: await softenPhoto(stored) });
+    } catch {
+      setError('De schaduw verzachten is niet gelukt.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function rotate() {
@@ -389,9 +404,14 @@ export function ItemForm(props: Props) {
                 ))}
               </div>
             )}
-            {showExistingPhoto && storedPlain && cutoutStatus === 'idle' && (
+            {showExistingPhoto && storedKind === 'plain' && cutoutStatus === 'idle' && (
               <button type="button" className="button button--secondary" onClick={cutStoredPhoto}>
                 Achtergrond weghalen
+              </button>
+            )}
+            {showExistingPhoto && storedKind === 'cutout' && (
+              <button type="button" className="button button--secondary" onClick={softenStoredPhoto} disabled={busy}>
+                Schaduw verzachten
               </button>
             )}
           </div>
