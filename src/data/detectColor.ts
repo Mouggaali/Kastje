@@ -58,6 +58,21 @@ export function colorDistance([r1, g1, b1]: Rgb, [r2, g2, b2]: Rgb): number {
   return Math.sqrt((2 + meanRed / 256) * dr * dr + 4 * dg * dg + (2 + (255 - meanRed) / 256) * db * db);
 }
 
+/** Vanaf deze verhouding tussen blauw en de rest is iets donkers navy. Gemeten op foto's: zwart 1,3 en navy 1,6. */
+const NAVY_RATIO = 1.42;
+/** En zoveel moet blauw er minstens bovenuit steken; in bijna-zwart is een klein verschil alleen ruis. */
+const NAVY_EXTRA = 9;
+
+/**
+ * Is deze donkere kleur eigenlijk navy? Op een foto zijn navy en zwart bijna even donker,
+ * dus de gewone kleurafstand ziet het verschil niet. De verhouding tussen de kleuren wel.
+ */
+function isDarkNavy([r, g, b]: Rgb): boolean {
+  const rest = (r + g) / 2;
+  // Meer rood dan groen is eerder donkerpaars dan navy.
+  return b - rest >= NAVY_EXTRA && (b + 4) / (rest + 4) >= NAVY_RATIO && r <= g + 4;
+}
+
 /** De kleur uit onze lijst die het dichtst bij `rgb` ligt. */
 export function nearestColor(rgb: Rgb): ColorOption {
   let best = COLORS[0];
@@ -69,7 +84,12 @@ export function nearestColor(rgb: Rgb): ColorOption {
       bestDistance = distance;
     }
   }
-  return best;
+  return best.id === 'zwart' && isDarkNavy(rgb) ? colorInfo('navy') : best;
+}
+
+/** Navy en zwart lopen op een foto in elkaar over (plooien, schaduw); samen zijn ze geen echte tweede kleur. */
+function looksAlike(a: string, b: string): boolean {
+  return (a === 'navy' && b === 'zwart') || (a === 'zwart' && b === 'navy');
 }
 
 /** Een tweede kleur telt pas mee als die minstens zo'n groot deel van het midden van de foto beslaat. */
@@ -84,7 +104,7 @@ export function pickTopColorIds(pixels: ArrayLike<number>): { primary: string; s
   const ranked = rankColorIds(pixels);
   if (ranked.length === 0) return { primary: nearestColor([128, 128, 128]).id };
   const [primary] = ranked[0];
-  const second = ranked[1];
+  const second = ranked.slice(1).find(([id]) => !looksAlike(id, primary));
   return second && second[1] >= SECOND_COLOR_SHARE ? { primary, secondary: second[0] } : { primary };
 }
 
@@ -139,7 +159,9 @@ export async function detectColors(photo: Blob): Promise<{ primary: ColorOption;
   const pixels = await centerPixels(photo);
   const primary = nearestColor(pickDominant(pixels));
   // De tweede kleur: de grootste kleur die níét de hoofdkleur is (met dezelfde telling, zodat ze niet botsen).
-  const second = rankColorIds(pixels).find(([id, share]) => id !== primary.id && share >= SECOND_COLOR_SHARE);
+  const second = rankColorIds(pixels).find(
+    ([id, share]) => id !== primary.id && !looksAlike(id, primary.id) && share >= SECOND_COLOR_SHARE,
+  );
   return { primary, secondary: second ? colorInfo(second[0]) : undefined };
 }
 

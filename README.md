@@ -100,7 +100,7 @@ Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht*
   - Verwijderd of gearchiveerd per ongeluk? Tik binnen 6 seconden op **Ongedaan maken** in de melding onderin.
 - **Inzicht:** bovenaan het **draagdagboek**: een kalender met wat je elke dag droeg. Tik op een dag om hem te bekijken, of om een vergeten dag toe te voegen, te wijzigen of te wissen. Daaronder: hoeveel van je kast je echt draagt, je meest gedragen stukken, **slapers** (30+ dagen niet gedragen), je kleurverdeling, de prijs per keer dragen, gearchiveerde stukken die je kunt terugzetten, en je **back-up**.
 
-De kleurherkenning gebeurt op je eigen apparaat: Kastje kijkt naar de meest voorkomende kleur in het midden van de foto. Er gaat geen foto naar een externe dienst.
+De kleurherkenning gebeurt op je eigen apparaat: Kastje kijkt naar de meest voorkomende kleur in het midden van de foto. Donker navy en zwart onderscheidt hij aan hoeveel blauw erin zit, want op een foto zijn ze bijna even donker. Er gaat geen foto naar een externe dienst.
 
 ### De outfitregels
 

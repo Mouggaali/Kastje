@@ -17,6 +17,31 @@ describe('nearestColor', () => {
   });
 });
 
+describe('navy of zwart', () => {
+  it('herkent donker navy, ook als het bijna zwart oogt', () => {
+    // Gemeten op een foto van een navy polotrui, zonder en met schaduw
+    expect(nearestColor([17, 22, 35]).id).toBe('navy');
+    expect(nearestColor([14, 18, 29]).id).toBe('navy');
+  });
+
+  it('houdt zwart zwart, ook met een blauwige glans', () => {
+    // Gemeten op een foto van een zwarte joggingbroek
+    expect(nearestColor([22, 25, 31]).id).toBe('zwart');
+    expect(nearestColor([20, 23, 29]).id).toBe('zwart');
+    // Ruis in heel donkere pixels
+    expect(nearestColor([2, 2, 8]).id).toBe('zwart');
+  });
+
+  it('noemt donkerpaars geen navy', () => {
+    expect(nearestColor([32, 18, 40]).id).not.toBe('navy');
+  });
+
+  it('stelt zwart niet voor als tweede kleur bij navy', () => {
+    const navy = pixels([[17, 22, 35], 600], [[10, 12, 15], 400]);
+    expect(pickTopColorIds(navy)).toEqual({ primary: 'navy' });
+  });
+});
+
 describe('pickTopColorIds', () => {
   it('ziet twee kleuren bij een gestreept shirt', () => {
     // Navy en wit, ongeveer half om half (in verschillende tinten, zoals licht en schaduw)
