@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { detectColors } from '../data/detectColor';
 import { getPhoto } from '../data/photos';
+import { isCutout, removeBackground, rotatePhoto } from '../data/removeBackground';
 import { useObjectUrl } from '../data/useObjectUrl';
 import { resizeImage } from '../data/resizeImage';
 import { newId } from '../data/storage';
@@ -77,6 +78,16 @@ export function ItemForm(props: Props) {
   const preview = useObjectUrl(photo.kind === 'new' ? photo.blob : null);
   // Scherpere versie van een nieuwe foto, om uit bij te snijden.
   const [source, setSource] = useState<Blob | null>(initialSource ?? null);
+  // Kwartslagen die de scherpe versie nog moet draaien; dat doen we pas bij het bijsnijden, want het is traag.
+  const [sourceTurns, setSourceTurns] = useState(0);
+  // De nieuwe foto in twee versies: gewoon en zonder achtergrond. `photo` is de versie die je kiest.
+  const [plain, setPlain] = useState<Blob | null>(initialPhoto ?? null);
+  const [cutout, setCutout] = useState<Blob | null>(null);
+  const [cutoutStatus, setCutoutStatus] = useState<'idle' | 'busy' | 'failed'>(initialPhoto ? 'busy' : 'idle');
+  // Telt mee met elke nieuwe foto, zodat een trage uitkomst van een vorige foto niet meer telt.
+  const photoVersion = useRef(0);
+  // Een bestaande foto die nog een achtergrond heeft.
+  const [storedPlain, setStoredPlain] = useState(false);
   // De foto die nu in de bijsnijd-editor open staat.
   const [cropping, setCropping] = useState<Blob | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,6 +104,108 @@ export function ItemForm(props: Props) {
     if (!color2) setSecondSuggestion(detected.secondary?.id ?? null);
   }
 
+  /** Zoekt het kledingstuk in de foto; lukt dat, dan kiezen we de versie zonder achtergrond. */
+  async function tryCutout(from: Blob): Promise<Blob | null> {
+    const version = ++photoVersion.current;
+    setCutout(null);
+    setCutoutStatus('busy');
+    // Eerst het scherm laten bijwerken; het rekenen zelf duurt even.
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    if (version !== photoVersion.current) return null;
+    const result = await removeBackground(from).catch(() => null);
+    if (version !== photoVersion.current) return null;
+    setCutout(result);
+    setCutoutStatus(result ? 'idle' : 'failed');
+    if (result) {
+      setPhoto({ kind: 'new', blob: result });
+      // Zonder vloer eromheen is de kleur nauwkeuriger te herkennen.
+      await suggestColor(result);
+    }
+    return result;
+  }
+
+  // Een foto die net gemaakt is, meteen van de achtergrond ontdoen.
+  useEffect(() => {
+    const from = initialSource ?? initialPhoto;
+    if (!from) return;
+    const timer = setTimeout(() => void tryCutout(from));
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- alleen bij het openen van het formulier
+  }, []);
+
+  // Bij een bestaand stuk: heeft de foto nog een achtergrond?
+  useEffect(() => {
+    if (!item?.hasPhoto) return;
+    let cancelled = false;
+    getPhoto(item.id)
+      .then((stored) => !cancelled && setStoredPlain(!!stored && !isCutout(stored)))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [item?.id, item?.hasPhoto]);
+
+  /** Een nieuwe of aangepaste foto gebruiken: eerst gewoon, daarna zonder achtergrond als dat lukt. */
+  async function applyPhoto(blob: Blob, large: Blob | null) {
+    setSource(large);
+    setSourceTurns(0);
+    setPhoto({ kind: 'new', blob });
+    if (isCutout(blob)) {
+      photoVersion.current++;
+      setPlain(null);
+      setCutout(null);
+      setCutoutStatus('idle');
+      await suggestColor(blob);
+      return;
+    }
+    setPlain(blob);
+    if (!(await tryCutout(large ?? blob))) await suggestColor(blob);
+  }
+
+  /** De foto van een bestaand stuk alsnog van de achtergrond ontdoen. */
+  async function cutStoredPhoto() {
+    const stored = item && (await getPhoto(item.id).catch(() => undefined));
+    if (!stored) return setError('De foto kon niet worden geladen.');
+    setPlain(stored);
+    setPhoto({ kind: 'new', blob: stored });
+    await tryCutout(stored);
+  }
+
+  async function rotate() {
+    setBusy(true);
+    setError('');
+    try {
+      if (photo.kind === 'keep' && item) {
+        const stored = await getPhoto(item.id);
+        if (!stored) throw new Error('Geen foto');
+        const turned = await rotatePhoto(stored);
+        setPhoto({ kind: 'new', blob: turned });
+        if (!isCutout(turned)) setPlain(turned);
+      } else if (photo.kind === 'new') {
+        const turn = (blob: Blob | null) => (blob ? rotatePhoto(blob) : null);
+        const [newPlain, newCutout] = await Promise.all([turn(plain), turn(cutout)]);
+        setPlain(newPlain);
+        setCutout(newCutout);
+        setSourceTurns((turns) => turns + 1);
+        const chosen = photo.blob === cutout ? newCutout : photo.blob === plain ? newPlain : await rotatePhoto(photo.blob);
+        if (chosen) setPhoto({ kind: 'new', blob: chosen });
+      }
+    } catch {
+      setError('Draaien is niet gelukt.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function removePhoto() {
+    photoVersion.current++;
+    setPlain(null);
+    setCutout(null);
+    setSource(null);
+    setCutoutStatus('idle');
+    setPhoto({ kind: 'remove' });
+  }
+
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget;
     const file = input.files?.[0];
@@ -102,9 +215,7 @@ export function ItemForm(props: Props) {
     try {
       const large = await resizeImage(file, CROP_SOURCE_PX);
       const blob = await resizeImage(large);
-      setSource(large);
-      setPhoto({ kind: 'new', blob });
-      await suggestColor(blob);
+      await applyPhoto(blob, large);
     } catch {
       setError('Deze foto kon niet worden gelezen. Probeer een JPG- of PNG-bestand.');
     } finally {
@@ -115,8 +226,10 @@ export function ItemForm(props: Props) {
 
   /** Bijsnijd-editor openen met de beste versie van de foto die we hebben. */
   async function openCrop() {
-    if (photo.kind === 'new') setCropping(source ?? photo.blob);
-    else if (item?.hasPhoto) {
+    if (photo.kind === 'new') {
+      const from = source && (await rotatePhoto(source, sourceTurns).catch(() => null));
+      setCropping(from ?? plain ?? photo.blob);
+    } else if (item?.hasPhoto) {
       const stored = await getPhoto(item.id).catch(() => undefined);
       if (stored) setCropping(stored);
       else setError('De foto kon niet worden geladen.');
@@ -125,9 +238,7 @@ export function ItemForm(props: Props) {
 
   async function handleCropped(cropped: Blob) {
     setCropping(null);
-    setPhoto({ kind: 'new', blob: cropped });
-    // Na bijsnijden is de achtergrond weg: de kleur is nu betrouwbaarder te herkennen.
-    await suggestColor(cropped);
+    await applyPhoto(cropped, null);
   }
 
   function chooseColor(id: string) {
@@ -183,6 +294,8 @@ export function ItemForm(props: Props) {
   }
 
   const showExistingPhoto = photo.kind === 'keep' && item?.hasPhoto;
+  const previewClass =
+    photo.kind === 'new' && isCutout(photo.blob) ? 'photo-preview photo-preview--cutout' : 'photo-preview';
   const hasAnyPhoto = !!preview || !!showExistingPhoto;
 
   return (
@@ -200,7 +313,7 @@ export function ItemForm(props: Props) {
         )}
 
         <div className="photo-block">
-          {preview && <img className="photo-preview" src={preview} alt="Foto van het kledingstuk" />}
+          {preview && <img className={previewClass} src={preview} alt="Foto van het kledingstuk" />}
           {showExistingPhoto && item && (
             <div className="photo-preview">
               <ItemPhoto item={item} />
@@ -222,12 +335,57 @@ export function ItemForm(props: Props) {
               </button>
             )}
             {hasAnyPhoto && (
-              <button type="button" className="link-button" onClick={() => setPhoto({ kind: 'remove' })}>
+              <button
+                type="button"
+                className="button button--ghost"
+                onClick={rotate}
+                disabled={busy || cutoutStatus === 'busy'}
+              >
+                Draaien
+              </button>
+            )}
+            {hasAnyPhoto && (
+              <button type="button" className="link-button" onClick={removePhoto}>
                 Foto verwijderen
               </button>
             )}
           </div>
         </div>
+
+        {hasAnyPhoto && (
+          <div className="cutout" aria-live="polite">
+            {cutoutStatus === 'busy' && <p className="hint">Achtergrond weghalen…</p>}
+            {cutoutStatus === 'failed' && (
+              <p className="hint">
+                Ik kan het kledingstuk niet goed van de ondergrond onderscheiden, dus ik houd de gewone foto. Leg het op een
+                effen ondergrond in een andere kleur, bijvoorbeeld iets wits op iets donkers.
+              </p>
+            )}
+            {plain && cutout && (
+              <div className="segmented" role="radiogroup" aria-label="Welke foto">
+                {[
+                  { label: 'Zonder achtergrond', blob: cutout },
+                  { label: 'Gewone foto', blob: plain },
+                ].map((version) => (
+                  <label key={version.label}>
+                    <input
+                      type="radio"
+                      name="photo-version"
+                      checked={photo.kind === 'new' && photo.blob === version.blob}
+                      onChange={() => setPhoto({ kind: 'new', blob: version.blob })}
+                    />
+                    <span>{version.label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            {showExistingPhoto && storedPlain && cutoutStatus === 'idle' && (
+              <button type="button" className="button button--secondary" onClick={cutStoredPhoto}>
+                Achtergrond weghalen
+              </button>
+            )}
+          </div>
+        )}
 
         <label className="field">
           <span>Naam</span>
@@ -425,7 +583,7 @@ export function ItemForm(props: Props) {
           <button type="button" className="button button--ghost" onClick={onCancel}>
             Annuleren
           </button>
-          <button type="submit" className="button" disabled={busy}>
+          <button type="submit" className="button" disabled={busy || cutoutStatus === 'busy'}>
             {busy ? 'Bezig…' : 'Opslaan'}
           </button>
         </div>

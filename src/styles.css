@@ -188,6 +188,11 @@ label.button { cursor: pointer; }
   object-fit: cover; border-radius: 3px;
 }
 .item-photo--small { flex: none; width: 52px; }
+/* Een kledingstuk zonder achtergrond: helemaal in beeld, tegen het hangertje of op de vloer. */
+.item-photo--cutout { object-fit: contain; object-position: top; border-radius: 0; }
+.piece .item-photo--cutout { aspect-ratio: var(--shape, 1); }
+.piece--floor .item-photo--cutout, .rack--shelf .item-photo--cutout { object-position: bottom; }
+.accessory-row .item-photo--cutout, .item-photo--small.item-photo--cutout { object-position: center; }
 .garment { display: block; width: 100%; height: 100%; overflow: visible; }
 .garment-line, .garment-seam {
   fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round;
@@ -426,6 +431,11 @@ label.button { cursor: pointer; }
 .photo-block { display: flex; align-items: center; gap: 16px; }
 .photo-preview { flex: none; width: 140px; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
 .photo-preview--empty { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-soft); font-size: 15px; }
+.photo-preview--cutout { object-fit: contain; border-radius: 0; }
+.cutout:empty { display: none; }
+.cutout .hint { margin: 0; }
+.cutout .segmented { grid-template-columns: 3fr 2fr; }
+.cutout .button { width: 100%; }
 .photo-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
 
 .sheet-actions {

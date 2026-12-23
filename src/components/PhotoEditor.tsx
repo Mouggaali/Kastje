@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { clampCrop, drawCrop, nextRotation, renderCrop, rotatedSize, type Rotation } from '../data/crop';
+import { isCutout } from '../data/removeBackground';
 
 interface Props {
   photo: Blob;
@@ -84,7 +85,7 @@ export function PhotoEditor({ photo, onDone, onCancel }: Props) {
     if (!image || !crop) return;
     setBusy(true);
     try {
-      onDone(await renderCrop(image, rotation, crop));
+      onDone(await renderCrop(image, rotation, crop, isCutout(photo)));
     } catch {
       setError('Bijsnijden is niet gelukt.');
       setBusy(false);

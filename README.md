@@ -89,6 +89,7 @@ Kastje heeft vijf tabbladen: **Vandaag · Plannen · Outfits · Kast · Inzicht*
 - **Kast:** per soort een eigen stang of plank, die je opzij schuift. Met een filter of zoekopdracht zie je alles onder elkaar.
   - **Zoeken** op naam, kleur, patroon, categorie of gelegenheid ("zwart werk", "streep wit").
   - **In de was:** dit filter verschijnt zodra er iets in de wasmand zit. Meld stukken los schoon, of tik op **Alles schoon**. In het formulier van een stuk kun je **In de was** ook zelf aan- of uitvinken. Kies je zelf iets dat in de was zit (in een outfit, planning of reis), dan zie je daar een melding van.
+  - **Achtergrond weghalen:** Kastje haalt de vloer uit je foto, zodat het kledingstuk los aan de stang hangt. Je kiest zelf tussen **Zonder achtergrond** en **Gewone foto**; alleen de gekozen versie wordt bewaard. Dit is gewoon rekenwerk op je eigen apparaat (`src/data/cutout.ts`): geen AI, geen kosten. Het werkt het best op een effen ondergrond in een andere kleur dan het kledingstuk. Bij een foto die al in je kast hangt, staat de knop in het formulier.
   - **Bijsnijden:** sleep, zoom en draai je foto tot het kledingstuk mooi in het vierkant past. Daarna wordt de kleur opnieuw herkend; zonder vloer eromheen is dat nauwkeuriger.
   - **Patroon en tweede kleur:** geef aan of iets effen, gestreept, geruit, gestippeld of geprint is. Ziet Kastje een tweede kleur in de foto (bijvoorbeeld wit bij een navy-wit gestreept shirt), dan stelt hij die voor. De harmoniescore houdt er rekening mee: één druk patroon is prima, twee botsen.
   - **Foto maken** opent de camera. Leg het kledingstuk op een rustige ondergrond, midden in beeld. Kastje verkleint de foto, herkent de kleur en opent het formulier. Vul daarna de naam, categorie, warmte (1–5), waterdicht, gelegenheden en eventueel de prijs in.
@@ -134,7 +135,6 @@ Kastje leent ideeën van Nouva, Wardrowbe, Acloset en GetWardrobe: de harmoniesc
 
 Bewust níét overgenomen, omdat daarvoor een AI-dienst of server nodig is en je gegevens dan je apparaat verlaten:
 - automatisch de categorie herkennen
-- achtergrond weghalen
 - virtueel passen
 - een style-check met een selfie
 - synchroniseren tussen apparaten

@@ -6,6 +6,8 @@
  * bij zoom 2 half zo groot (je ziet dan een kleiner stuk, groter in beeld).
  */
 
+import { canvasToPhoto } from './removeBackground';
+
 export type Rotation = 0 | 90 | 180 | 270;
 
 export interface Crop {
@@ -68,13 +70,13 @@ export function drawCrop(
   context.restore();
 }
 
-/** Maakt de bijgesneden foto: vierkant, `outSize` pixels, als JPEG. */
+/** Maakt de bijgesneden foto: vierkant, `outSize` pixels. Een los kledingstuk blijft doorzichtig. */
 export function renderCrop(
   image: CanvasImageSource & { width: number; height: number },
   rotation: Rotation,
   crop: Crop,
+  transparent = false,
   outSize = 800,
-  quality = 0.85,
 ): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = outSize;
@@ -82,11 +84,5 @@ export function renderCrop(
   const context = canvas.getContext('2d');
   if (!context) return Promise.reject(new Error('Canvas is niet beschikbaar'));
   drawCrop(context, image, rotation, crop, outSize);
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('Kon de foto niet bijsnijden'))),
-      'image/jpeg',
-      quality,
-    );
-  });
+  return canvasToPhoto(canvas, transparent);
 }
